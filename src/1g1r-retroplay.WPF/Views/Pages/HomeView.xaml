@@ -9,7 +9,10 @@
 
     <ScrollViewer Padding="32" VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
-            <TextBlock FontSize="24" FontWeight="SemiBold" Text="1G1R list builder" />
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Resources/1g1r-ball.png" Height="32"/>
+                <TextBlock FontSize="24" FontWeight="SemiBold" Text="1G1R list builder" Padding="10,0,0,0"/>
+            </StackPanel>
             <TextBlock Margin="0,8,0,16"
                        MaxWidth="720"
                        HorizontalAlignment="Left"
