@@ -4,36 +4,11 @@ Builds a one-game-one-rom (1G1R) list for Retroplay WHDLoad packs. Point the app
 Logiqx DAT, order the filename tags you care about, and it writes a `.lst` file that
 [WHDLoad-Download-Tool](https://github.com/MrV2K/WHDLoad-Download-Tool) can download from.
 
-A two-project WPF solution that keeps business logic out of the UI:
+## Images
 
-```
-_1g1r_retroplay.slnx
-src/
-  _1g1r_retroplay.Core/            Plain .NET class library - business logic, no WPF references
-    DependencyInjection/      AddCoreServices() extension method
-    Services/                 Example domain service (IWelcomeService), WHDLoad service (IWhdLoadService)
-    WHDLoad/
-      Models/                 Archive, parsed version, title normaliser, DAT statistics
-      Parsing/                Logiqx DAT reader and WHDLoad filename parser
-      Tags/                   Tag vocabulary, tag -> category classifier, priority categories
-      Selection/              1G1R ranking, statistics harvesting, .lst writer
-  _1g1r_retroplay.WPF/             Fluent WPF app (iNKORE.UI.WPF.Modern)
-    Services/                 Navigation, dialog, file-dialog, theme and user-settings services
-    ViewModels/               MainViewModel (shell), HomeViewModel, HelpViewModel
-    Views/
-      Windows/MainWindow.xaml Shell: top bar + NavigationView + status bar
-      Pages/HomeView.xaml     1G1R list builder
-      Pages/HelpView.xaml     Usage instructions and links
-    Resources/DataTemplates.xaml   ViewModel -> View mappings
-tests/
-  _1g1r_retroplay.Core.Tests/      xUnit tests for the Core project
-```
+<img width="1132" height="1358" alt="Screenshot 2026-12-09 194409" src="https://github.com/user-attachments/assets/19d69fa3-dcf4-4706-8fc6-26dd677f599e" />
 
-## Run it
-
-```
-dotnet run --project src/_1g1r_retroplay.WPF
-```
+<img width="1137" height="1007" alt="Screenshot 2026-12-09 194336" src="https://github.com/user-attachments/assets/4688d04f-4c86-4859-9e83-a36da455db8c" />
 
 ## Building a 1G1R list
 
