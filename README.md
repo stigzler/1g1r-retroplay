@@ -273,6 +273,14 @@ different repository through `GitHubUpdateChecker.DefaultOwner` / `DefaultReposi
 Put it in `src/_1g1r_retroplay.Core` and register it in `CoreServiceCollectionExtensions.AddCoreServices`.
 Keep WPF types (`Window`, `Dispatcher`, `MessageBox`, ...) out of Core so it stays testable and reusable.
 
+## Changing the application icon
+
+Replace `src/1g1r-retroplay.WPF/Resources/1g1r-ball.png` and build. The `GenerateApplicationIcon` target
+runs `build/make-icon.ps1` whenever the PNG is newer than the `.ico`, producing the multi-resolution
+`1g1r-ball.ico` that the compiler needs for the executable icon and that `Window.Icon` embeds. Do not set
+the icon through the Visual Studio project properties: `PackageIcon` only affects a NuGet package, and the
+Resources tab stores the image in a `.resx` that the app never reads.
+
 ## Project names must be valid C# identifiers
 
 `dotnet new` replaces characters that are illegal in a namespace with `_` **in file content only** -
