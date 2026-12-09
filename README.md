@@ -216,7 +216,9 @@ The targets live in `Directory.Build.props` and only apply to the app project in
 **It will skip instead of releasing** when the branch is not `master`, when the working tree has
 uncommitted changes, or when the tag already exists. A skip prints `[release] Skipped: <reason>`, exits 0
 and leaves the build green - building `Release` while you are mid-change is safe. A genuine failure (git
-missing, push rejected) fails the build, because that is the point of building `Release`.
+missing, push rejected) fails the build, because that is the point of building `Release`, and it rolls the
+release commit and tag back out so the checkout is left exactly as it was and the next build retries the same
+version.
 
 **Build `Release` without releasing** with `-p:ReleasePublish=false`.
 
@@ -224,9 +226,10 @@ missing, push rejected) fails the build, because that is the point of building `
 `v1.1.0`, to rebuild and republish it - for instance after a transient CI failure. The workflow refuses to
 build when the tag disagrees with the committed `<Version>`.
 
-**Requirements.** The release commit is pushed straight to `master`, so branch protection that blocks
-direct pushes needs the account allowed. Pushes made with your own credentials do start the workflow;
-pushes made with the built-in `GITHUB_TOKEN` would not.
+**Requirements.** Pushing needs working git credentials for an account that can write to the repository. The
+release commit goes straight to `master`, so branch protection that blocks direct pushes needs that account
+allowed. Pushes made with your own credentials do start the workflow; pushes made with the built-in
+`GITHUB_TOKEN` would not.
 
 The zip is **framework-dependent**: the target machine needs the .NET 10 Desktop Runtime installed.
 
@@ -236,6 +239,7 @@ through `UpdateInfo`. Every failure - offline, timeout, rate limit, no releases 
 not a version - returns `null` and the app stays quiet. When a newer release exists, `MainViewModel`
 shows an orange download button in the status bar; clicking it opens the release page. Point it at a
 different repository through `GitHubUpdateChecker.DefaultOwner` / `DefaultRepository`.
+
 ## How it is wired
 
 - `App.xaml.cs` builds the DI container, configuration (`appsettings.json`) and logging, then resolves

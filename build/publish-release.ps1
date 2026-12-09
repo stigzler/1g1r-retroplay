@@ -187,16 +187,27 @@ try {
 
         if ($DryRun) {
             Write-Log "Dry run: would commit $versionRelativePath and push $tag."
+            return
         }
-        else {
-            Invoke-Git add -- $versionFile
-            Invoke-Git commit -m "Release $tag"
-            Invoke-Git tag $tag
+
+        Invoke-Git add -- $versionFile
+        Invoke-Git commit -m "Release $tag"
+        Invoke-Git tag $tag
+
+        try {
             Invoke-Git push origin "HEAD:$Branch"
             Invoke-Git push origin $tag
-
-            Write-Log "Pushed $tag. The release workflow will build and publish it."
         }
+        catch {
+            # Leave the checkout exactly as it was so the next build can retry the same version
+            # instead of stranding a release commit and tag that never reached GitHub.
+            & git tag -d $tag 2>$null | Out-Null
+            & git reset --hard HEAD~1 2>$null | Out-Null
+
+            throw "Pushing $tag failed, so the release was rolled back locally: $($_.Exception.Message) Check that this checkout can push to origin."
+        }
+
+        Write-Log "Pushed $tag. The release workflow will build and publish it."
     }
 }
 catch {
