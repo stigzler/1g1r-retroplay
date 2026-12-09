@@ -12,7 +12,7 @@
 
     <!-- The single source of truth for the app version. The release targets below bump this element and
          nothing else, so do not repeat it in an individual project file. -->
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <!--
