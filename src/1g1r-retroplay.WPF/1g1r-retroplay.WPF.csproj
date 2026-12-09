@@ -5,7 +5,14 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>_1g1r_retroplay.WPF</RootNamespace>
+    <!-- Win32 icon for the .exe: Explorer, taskbar, Alt+Tab and the window title bar fallback. -->
+    <ApplicationIcon>Resources\1g1r-ball.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Embedded so Window.Icon can reference it with a pack URI. -->
+    <Resource Include="Resources\1g1r-ball.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />

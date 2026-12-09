@@ -14,7 +14,8 @@
         mc:Ignorable="d"
         ui:ThemeManager.IsThemeAware="True"
         ui:WindowHelper.UseModernWindowStyle="True"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Icon="/Resources/1g1r-ball.ico">
 
     <!--
         WindowHelper.UseModernWindowStyle applies the library's window style, which is what makes the window
