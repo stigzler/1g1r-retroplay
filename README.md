@@ -187,11 +187,42 @@ Delete the file to get the built-in defaults back.
 - **Help** (bottom of the navigation pane) explains the five-step workflow and links to the DAT archive and
   to WHDLoad-Download-Tool.
 - The **status bar** along the bottom shows what the app is for, the version from
-  `AssemblyInformationalVersion` (set by `<Version>` in the WPF project file) and a drag grip that resizes
-  the window - the grip is a `Thumb` in `MainWindow.xaml`, not a WPF `ResizeGrip`, because the custom
-  chrome has no native sizing border to hit.
+  `AssemblyInformationalVersion` (set by `<Version>` in `Directory.Build.props`), a download badge that only
+  appears when a newer release has been published, and a drag grip that resizes the window - the grip is a
+  `Thumb` in `MainWindow.xaml`, not a WPF `ResizeGrip`, because the custom chrome has no native sizing
+  border to hit.
 - The priority categories start **collapsed** so the page opens compact; each one expands to full height
   from its header toggle.
+
+## Releases and updates
+
+`.github/workflows/release.yml` builds the release.
+
+**Cutting a release.** Actions -> *Build and Release* -> *Run workflow* on `master`, leaving the version box
+empty. The workflow:
+
+1. reads `<Version>` from `Directory.Build.props` (the single source of truth - no project file repeats it)
+   and bumps the **feature (minor)** part, resetting patch - `1.0.0` becomes `1.1.0`, `1.1.0` becomes
+   `1.2.0`;
+2. writes the new version back into `Directory.Build.props` and commits it to `master`;
+3. tags that commit `v<version>` and pushes the tag;
+4. runs the tests, publishes `win-x64` and attaches `1g1r-retroplay-v<version>-win-x64.zip` to a GitHub
+   release with generated notes.
+
+Pushing a `v*` tag by hand also releases: the tag becomes the version and the bump and commit are skipped.
+Filling the *version* box pins an explicit version instead of bumping. The workflow pushes with the
+built-in `GITHUB_TOKEN`, and pushes made that way do not start another workflow run, so the tag step cannot
+loop. Branch protection that blocks direct pushes to `master` will need the bot allowed, or the bump
+committed by hand.
+
+The zip is **framework-dependent**: the target machine needs the .NET 10 Desktop Runtime installed.
+
+**The update check.** `GitHubUpdateChecker` (`src/1g1r-retroplay.Core/Updates/`) asks GitHub for
+`releases/latest` once per session, compares the tag with the running build's version and reports back
+through `UpdateInfo`. Every failure - offline, timeout, rate limit, no releases published yet, a tag that is
+not a version - returns `null` and the app stays quiet. When a newer release exists, `MainViewModel`
+shows an orange download button in the status bar; clicking it opens the release page. Point it at a
+different repository through `GitHubUpdateChecker.DefaultOwner` / `DefaultRepository`.
 
 ## How it is wired
 

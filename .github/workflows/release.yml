@@ -1,0 +1,144 @@
+name: Build and Release
+
+run-name: Build and Release ${{ inputs.version || github.ref_name }}
+
+on:
+  # The normal way to cut a release: run this from the Actions tab on master.
+  # The feature (minor) part of the version is bumped automatically, e.g. 1.0.0 -> 1.1.0.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Explicit version to release, e.g. v1.1.0. Leave empty to auto-bump the minor part."
+        required: false
+        type: string
+
+  # Pushing a v* tag also releases, without touching the version in Directory.Build.props.
+  push:
+    tags:
+      - "v*"
+      - "V*"
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: src/1g1r-retroplay.WPF/1g1r-retroplay.WPF.csproj
+  SOLUTION: 1g1r-retroplay.slnx
+  VERSION_FILE: Directory.Build.props
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          [xml]$project = Get-Content $env:VERSION_FILE
+          $versionNode = $project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1
+          if ($null -eq $versionNode) { throw "No <Version> element found in $env:VERSION_FILE" }
+
+          $current = [version]$versionNode.Version
+          $requested = "${{ inputs.version }}".Trim()
+          $isTagPush = '${{ github.ref_type }}' -eq 'tag'
+
+          if ($requested) {
+            $candidate = $requested.TrimStart('v', 'V')
+            $source = 'the version input'
+          }
+          elseif ($isTagPush) {
+            $candidate = '${{ github.ref_name }}'.TrimStart('v', 'V')
+            $source = 'the pushed tag'
+          }
+          else {
+            $candidate = "$($current.Major).$($current.Minor + 1).0"
+            $source = 'the automatic feature bump'
+          }
+
+          $target = $null
+          if (-not [version]::TryParse($candidate, [ref]$target)) {
+            throw "'$candidate' (from $source) is not a version number."
+          }
+
+          $targetText = $target.ToString(3)
+          $changed = $current.ToString(3) -ne $targetText
+          if ($changed) {
+            $versionNode.Version = $targetText
+            $project.Save((Resolve-Path $env:VERSION_FILE))
+          }
+
+          Write-Host "Version $targetText from $source ($env:VERSION_FILE said $($current.ToString(3)), changed: $changed)."
+
+          "version=$targetText" >> $env:GITHUB_OUTPUT
+          "tag=v$targetText" >> $env:GITHUB_OUTPUT
+          "changed=$($changed.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+      - name: Commit the version bump
+        if: steps.version.outputs.changed == 'true' && github.ref_type != 'tag'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add $env:VERSION_FILE
+          git commit -m "Bump version to ${{ steps.version.outputs.version }}"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Tag the release commit
+        if: steps.version.outputs.changed == 'true' && github.ref_type != 'tag'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $tag = '${{ steps.version.outputs.tag }}'
+          if (git rev-parse -q --verify "refs/tags/$tag") {
+            Write-Host "Tag $tag already exists; leaving it alone."
+            exit 0
+          }
+
+          git tag $tag
+          git push origin $tag
+
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION }}
+
+      - name: Test
+        run: dotnet test ${{ env.SOLUTION }} -c Release --no-restore
+
+      - name: Publish
+        run: >
+          dotnet publish ${{ env.PROJECT }}
+          -c Release
+          -r win-x64
+          --self-contained false
+          -p:Version=${{ steps.version.outputs.version }}
+          -o ./publish_output
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Compress-Archive -Path ./publish_output/* -DestinationPath "./1g1r-retroplay-${{ steps.version.outputs.tag }}-win-x64.zip" -Force
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: 1g1r-retroplay ${{ steps.version.outputs.tag }}
+          files: 1g1r-retroplay-*-win-x64.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true

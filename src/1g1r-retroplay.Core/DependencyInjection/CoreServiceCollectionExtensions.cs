@@ -1,4 +1,5 @@
 using _1g1r_retroplay.Core.Services;
+using _1g1r_retroplay.Core.Updates;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,10 @@ public static class CoreServiceCollectionExtensions
     {
         services.AddSingleton<IWelcomeService, WelcomeService>();
         services.AddSingleton<IWhdLoadService, WhdLoadService>();
+
+        // The update check runs once per session, so one long-lived client is enough.
+        services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
+        services.AddSingleton<IUpdateChecker, GitHubUpdateChecker>();
 
         return services;
     }
