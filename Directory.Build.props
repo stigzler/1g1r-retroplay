@@ -10,8 +10,58 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Deterministic>true</Deterministic>
 
-    <!-- The single source of truth for the app version. The release workflow bumps this element and nothing
-         else, so do not repeat it in an individual project file. -->
+    <!-- The single source of truth for the app version. The release targets below bump this element and
+         nothing else, so do not repeat it in an individual project file. -->
     <Version>1.0.1</Version>
   </PropertyGroup>
+
+  <!--
+    Cutting a release: build Release. That bumps the feature (minor) part of the version, commits it, tags
+    it and pushes the tag, which is what starts .github/workflows/release.yml to build and publish the zip.
+    Pass -p:ReleasePublish=false to build Release without releasing.
+
+    The bump has to happen before the assembly is stamped and the tag has to happen after the compile
+    succeeds, hence two phases. Preconditions that are simply not met (wrong branch, dirty tree, already
+    released) are skips that keep the build green; a genuine failure fails the build.
+  -->
+  <PropertyGroup>
+    <ReleasePublish Condition="'$(ReleasePublish)' == ''">true</ReleasePublish>
+    <_ReleaseActive Condition="'$(MSBuildProjectName)' == '1g1r-retroplay.WPF'
+                              and '$(Configuration)' == 'Release'
+                              and '$(ReleasePublish)' == 'true'
+                              and '$(DesignTimeBuild)' != 'true'
+                              and '$(GITHUB_ACTIONS)' != 'true'
+                              and '$(ContinuousIntegrationBuild)' != 'true'">true</_ReleaseActive>
+    <_ReleaseScript>$(MSBuildThisFileDirectory)build\publish-release.ps1</_ReleaseScript>
+  </PropertyGroup>
+
+  <Target Name="BumpReleaseVersion"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(_ReleaseActive)' == 'true'">
+    <PropertyGroup>
+      <_ReleaseVersionFile>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)release-version.txt</_ReleaseVersionFile>
+    </PropertyGroup>
+
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(_ReleaseScript)&quot; -Phase Bump -VersionOut &quot;$(_ReleaseVersionFile)&quot;"
+          StandardOutputImportance="high"
+          StandardErrorImportance="high" />
+
+    <!-- The script only writes this file when it actually bumped, so its presence is the go-ahead. -->
+    <ReadLinesFromFile Condition="Exists('$(_ReleaseVersionFile)')" File="$(_ReleaseVersionFile)">
+      <Output TaskParameter="Lines" PropertyName="_ReleaseVersion" />
+    </ReadLinesFromFile>
+
+    <PropertyGroup Condition="'$(_ReleaseVersion)' != ''">
+      <Version>$(_ReleaseVersion)</Version>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="PublishRelease"
+          AfterTargets="Build"
+          Condition="'$(_ReleaseActive)' == 'true'">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(_ReleaseScript)&quot; -Phase Publish"
+          StandardOutputImportance="high"
+          StandardErrorImportance="high" />
+  </Target>
+
 </Project>

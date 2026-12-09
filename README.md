@@ -196,24 +196,37 @@ Delete the file to get the built-in defaults back.
 
 ## Releases and updates
 
-`.github/workflows/release.yml` builds the release.
+**Cutting a release.** Select `Release` and build. That is the whole process:
 
-**Cutting a release.** Actions -> *Build and Release* -> *Run workflow* on `master`, leaving the version box
-empty. The workflow:
+1. Before compiling, `build/publish-release.ps1 -Phase Bump` bumps the **feature (minor)** part of the
+   version in `Directory.Build.props` and resets the patch - `1.0.0` becomes `1.1.0`, `1.1.0` becomes
+   `1.2.0`. The new version is fed back into the build, so the assembly you just produced reports it.
+2. After the compile succeeds, `-Phase Publish` commits `Directory.Build.props` as `Release v<version>`,
+   tags it and pushes both the commit and the tag.
+3. The tag starts `.github/workflows/release.yml`, which runs the tests, publishes `win-x64` and attaches
+   `1g1r-retroplay-v<version>-win-x64.zip` to a GitHub release with generated notes.
 
-1. reads `<Version>` from `Directory.Build.props` (the single source of truth - no project file repeats it)
-   and bumps the **feature (minor)** part, resetting patch - `1.0.0` becomes `1.1.0`, `1.1.0` becomes
-   `1.2.0`;
-2. writes the new version back into `Directory.Build.props` and commits it to `master`;
-3. tags that commit `v<version>` and pushes the tag;
-4. runs the tests, publishes `win-x64` and attaches `1g1r-retroplay-v<version>-win-x64.zip` to a GitHub
-   release with generated notes.
+Tagging only after a successful compile is deliberate: a build that does not compile never publishes.
+If the compile fails after the bump, the next successful build notices the half-finished bump and resumes
+it at the same version rather than bumping again.
 
-Pushing a `v*` tag by hand also releases: the tag becomes the version and the bump and commit are skipped.
-Filling the *version* box pins an explicit version instead of bumping. The workflow pushes with the
-built-in `GITHUB_TOKEN`, and pushes made that way do not start another workflow run, so the tag step cannot
-loop. Branch protection that blocks direct pushes to `master` will need the bot allowed, or the bump
-committed by hand.
+The targets live in `Directory.Build.props` and only apply to the app project in `Release`, never in CI
+(`GITHUB_ACTIONS` / `ContinuousIntegrationBuild`) and never during a design-time build.
+
+**It will skip instead of releasing** when the branch is not `master`, when the working tree has
+uncommitted changes, or when the tag already exists. A skip prints `[release] Skipped: <reason>`, exits 0
+and leaves the build green - building `Release` while you are mid-change is safe. A genuine failure (git
+missing, push rejected) fails the build, because that is the point of building `Release`.
+
+**Build `Release` without releasing** with `-p:ReleasePublish=false`.
+
+**Re-running a release.** Actions -> *Build and Release* -> *Run workflow* with an existing tag, e.g.
+`v1.1.0`, to rebuild and republish it - for instance after a transient CI failure. The workflow refuses to
+build when the tag disagrees with the committed `<Version>`.
+
+**Requirements.** The release commit is pushed straight to `master`, so branch protection that blocks
+direct pushes needs the account allowed. Pushes made with your own credentials do start the workflow;
+pushes made with the built-in `GITHUB_TOKEN` would not.
 
 The zip is **framework-dependent**: the target machine needs the .NET 10 Desktop Runtime installed.
 
@@ -223,7 +236,6 @@ through `UpdateInfo`. Every failure - offline, timeout, rate limit, no releases 
 not a version - returns `null` and the app stays quiet. When a newer release exists, `MainViewModel`
 shows an orange download button in the status bar; clicking it opens the release page. Point it at a
 different repository through `GitHubUpdateChecker.DefaultOwner` / `DefaultRepository`.
-
 ## How it is wired
 
 - `App.xaml.cs` builds the DI container, configuration (`appsettings.json`) and logging, then resolves

@@ -1,22 +1,23 @@
 name: Build and Release
 
-run-name: Build and Release ${{ inputs.version || github.ref_name }}
+run-name: Build and Release ${{ inputs.tag || github.ref_name }}
 
 on:
-  # The normal way to cut a release: run this from the Actions tab on master.
-  # The feature (minor) part of the version is bumped automatically, e.g. 1.0.0 -> 1.1.0.
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Explicit version to release, e.g. v1.1.0. Leave empty to auto-bump the minor part."
-        required: false
-        type: string
-
-  # Pushing a v* tag also releases, without touching the version in Directory.Build.props.
+  # The normal way to release: build Release locally. The PublishRelease target in
+  # Directory.Build.props bumps the version, commits it, tags it and pushes the tag,
+  # which lands here. This workflow only builds and publishes - it never bumps.
   push:
     tags:
       - "v*"
       - "V*"
+
+  # Re-run the build for a tag that is already pushed, e.g. after a transient failure.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and publish, e.g. v1.1.0"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -34,6 +35,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
 
       - name: Resolve version
@@ -42,71 +44,28 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
+          $tag = ('${{ inputs.tag || github.ref_name }}').Trim()
+          $versionText = $tag.TrimStart('v', 'V')
+
+          $target = $null
+          if (-not [version]::TryParse($versionText, [ref]$target)) {
+            throw "'$tag' is not a version tag such as v1.1.0."
+          }
+
           [xml]$project = Get-Content $env:VERSION_FILE
           $versionNode = $project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1
           if ($null -eq $versionNode) { throw "No <Version> element found in $env:VERSION_FILE" }
 
-          $current = [version]$versionNode.Version
-          $requested = "${{ inputs.version }}".Trim()
-          $isTagPush = '${{ github.ref_type }}' -eq 'tag'
-
-          if ($requested) {
-            $candidate = $requested.TrimStart('v', 'V')
-            $source = 'the version input'
-          }
-          elseif ($isTagPush) {
-            $candidate = '${{ github.ref_name }}'.TrimStart('v', 'V')
-            $source = 'the pushed tag'
-          }
-          else {
-            $candidate = "$($current.Major).$($current.Minor + 1).0"
-            $source = 'the automatic feature bump'
+          $declared = [version]$versionNode.Version
+          if ($declared.ToString(3) -ne $target.ToString(3)) {
+            throw "$env:VERSION_FILE says $($declared.ToString(3)) but the tag says $($target.ToString(3)). The tag must match the committed version."
           }
 
-          $target = $null
-          if (-not [version]::TryParse($candidate, [ref]$target)) {
-            throw "'$candidate' (from $source) is not a version number."
-          }
+          $versionText = $target.ToString(3)
+          Write-Host "Releasing $tag ($versionText)."
 
-          $targetText = $target.ToString(3)
-          $changed = $current.ToString(3) -ne $targetText
-          if ($changed) {
-            $versionNode.Version = $targetText
-            $project.Save((Resolve-Path $env:VERSION_FILE))
-          }
-
-          Write-Host "Version $targetText from $source ($env:VERSION_FILE said $($current.ToString(3)), changed: $changed)."
-
-          "version=$targetText" >> $env:GITHUB_OUTPUT
-          "tag=v$targetText" >> $env:GITHUB_OUTPUT
-          "changed=$($changed.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-
-      - name: Commit the version bump
-        if: steps.version.outputs.changed == 'true' && github.ref_type != 'tag'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-
-          git config user.name  'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add $env:VERSION_FILE
-          git commit -m "Bump version to ${{ steps.version.outputs.version }}"
-          git push origin "HEAD:${{ github.ref_name }}"
-
-      - name: Tag the release commit
-        if: steps.version.outputs.changed == 'true' && github.ref_type != 'tag'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-
-          $tag = '${{ steps.version.outputs.tag }}'
-          if (git rev-parse -q --verify "refs/tags/$tag") {
-            Write-Host "Tag $tag already exists; leaving it alone."
-            exit 0
-          }
-
-          git tag $tag
-          git push origin $tag
+          "version=$versionText" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
 
       - name: Install the .NET SDK
         uses: actions/setup-dotnet@v4
@@ -125,6 +84,7 @@ jobs:
           -c Release
           -r win-x64
           --self-contained false
+          -p:ReleasePublish=false
           -p:Version=${{ steps.version.outputs.version }}
           -o ./publish_output
 
