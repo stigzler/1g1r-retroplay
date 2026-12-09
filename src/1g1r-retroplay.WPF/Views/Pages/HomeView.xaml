@@ -1,0 +1,266 @@
+<UserControl x:Class="_1g1r_retroplay.WPF.Views.Pages.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:_1g1r_retroplay.WPF.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}"
+             mc:Ignorable="d">
+
+    <ScrollViewer Padding="32" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
+            <TextBlock FontSize="24" FontWeight="SemiBold" Text="1G1R list builder" />
+            <TextBlock Margin="0,8,0,16"
+                       MaxWidth="720"
+                       HorizontalAlignment="Left"
+                       Opacity="0.7"
+                       Text="{Binding WelcomeMessage}"
+                       TextWrapping="Wrap" />
+
+            <Border Margin="0,0,0,16"
+                    Padding="20"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Retroplay WHDLoad DAT" />
+                    <TextBlock Margin="0,2,0,10"
+                               Opacity="0.7"
+                               Text="Load the Logiqx DAT from the Retroplay WHDLoad Packs archive. The filename tags are harvested from the DAT, so no external tag list is needed."
+                               TextWrapping="Wrap" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 VerticalAlignment="Center"
+                                 IsReadOnly="True"
+                                 Text="{Binding DatPath, Mode=OneWay}"
+                                 TextWrapping="NoWrap" />
+                        <Button Grid.Column="1"
+                                Margin="8,0,0,0"
+                                MinWidth="110"
+                                Command="{Binding LoadDatCommand}"
+                                Content="Browse..." />
+                    </Grid>
+
+                    <TextBlock Margin="0,10,0,0"
+                               FontWeight="SemiBold"
+                               Text="{Binding DatSummary}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,2,0,0"
+                               Opacity="0.7"
+                               Text="{Binding SelectionSummary}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           VerticalAlignment="Center"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Text="Priorities" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+                    <Button MinWidth="96"
+                            Command="{Binding ExpandAllCommand}"
+                            Content="Expand all" />
+                    <Button Margin="4,0,0,0"
+                            MinWidth="96"
+                            Command="{Binding CollapseAllCommand}"
+                            Content="Collapse all" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Margin="0,0,0,12"
+                       MaxWidth="720"
+                       HorizontalAlignment="Left"
+                       Opacity="0.7"
+                       Text="For each axis, move the value you want to keep into the priority list and order it. The first matching value wins, so an archive that carries a higher ranked value beats one that does not. Click the arrow to fold a section away."
+                       TextWrapping="Wrap" />
+
+            <ItemsControl Margin="0,0,0,8" ItemsSource="{Binding Priorities}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:PriorityCategoryViewModel}">
+                        <Border Margin="0,0,0,12"
+                                Padding="16"
+                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource ControlCornerRadius}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Width="32"
+                                            Height="32"
+                                            Margin="0,0,10,0"
+                                            VerticalAlignment="Top"
+                                            Command="{Binding ToggleExpandedCommand}"
+                                            Content="{Binding ChevronGlyph}"
+                                            FontSize="14"
+                                            ToolTip="Show or hide this section" />
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
+                                        <TextBlock Margin="0,2,0,0"
+                                                   Opacity="0.7"
+                                                   Text="{Binding OrderSummary}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Margin="0,12,0,0"
+                                            Visibility="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Margin="0,0,0,10"
+                                               Opacity="0.7"
+                                               Text="{Binding Description}"
+                                               TextWrapping="Wrap" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Margin="0,0,0,4" Opacity="0.7" Text="Available" />
+                                            <ListBox MinHeight="150"
+                                                     MaxHeight="360"
+                                                     DisplayMemberPath="DisplayText"
+                                                     ItemsSource="{Binding Available}"
+                                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                     SelectedItem="{Binding SelectedAvailable, Mode=TwoWay}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1"
+                                                    Margin="8,24,8,0"
+                                                    VerticalAlignment="Top">
+                                            <Button Margin="0,0,0,4"
+                                                    MinWidth="104"
+                                                    Command="{Binding AddCommand}"
+                                                    Content="Add &gt;" />
+                                            <Button Margin="0,0,0,4"
+                                                    MinWidth="104"
+                                                    Command="{Binding AddAllCommand}"
+                                                    Content="Add all &gt;&gt;" />
+                                            <Button MinWidth="104"
+                                                    Margin="0,0,0,4"
+                                                    Command="{Binding RemoveCommand}"
+                                                    Content="&lt; Remove" />
+                                            <Button MinWidth="104"
+                                                    Command="{Binding RemoveAllCommand}"
+                                                    Content="&lt; Remove all"
+                                                    Visibility="{Binding CanRemoveAll, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Margin="0,0,0,4" Opacity="0.7" Text="Priority (highest first)" />
+                                            <ListBox MinHeight="150"
+                                                     MaxHeight="360"
+                                                     DisplayMemberPath="DisplayText"
+                                                     ItemsSource="{Binding Priority}"
+                                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                     SelectedItem="{Binding SelectedPriority, Mode=TwoWay}" />
+                                            <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                                                <Button MinWidth="84"
+                                                        Command="{Binding MoveUpCommand}"
+                                                        Content="Move up" />
+                                                <Button Margin="4,0,0,0"
+                                                        MinWidth="84"
+                                                        Command="{Binding MoveDownCommand}"
+                                                        Content="Move down" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Margin="0,0,0,16"
+                    Padding="20"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Selection rules" />
+                    <TextBlock Margin="0,2,0,10"
+                               Opacity="0.7"
+                               Text="One game, one rom: only the winning archive of each game is written. Turn it off to write every matching archive."
+                               TextWrapping="Wrap" />
+
+                    <CheckBox Content="Keep one archive per game (1G1R)"
+                              IsChecked="{Binding OnePerGroup, Mode=TwoWay}" />
+                    <CheckBox Margin="0,6,0,0"
+                              Content="Exclude demos and previews"
+                              IsChecked="{Binding ExcludeDemos, Mode=TwoWay}" />
+                    <CheckBox Margin="0,6,0,0"
+                              Content="Exclude non-English releases (a game that exists only in German, French, ... is dropped)"
+                              IsChecked="{Binding ExcludeNonEnglish, Mode=TwoWay}" />
+                    <CheckBox Margin="0,6,0,0"
+                              Content="Prefer the latest version when priorities tie"
+                              IsChecked="{Binding PreferLatestVersion, Mode=TwoWay}" />
+
+                    <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="Active order" />
+                    <TextBlock Margin="0,2,0,0"
+                               FontFamily="Consolas"
+                               Opacity="0.7"
+                               Text="{Binding PrioritiesSummary}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,10,0,0"
+                               Opacity="0.7"
+                               Text="{Binding UnclassifiedTagsText}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,0,16"
+                    Padding="20"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Output" />
+                    <TextBlock Margin="0,2,0,10"
+                               Opacity="0.7"
+                               Text="The .lst file is plain text with one archive filename per line, the format WHDLoad-Download-Tool reads. Lines starting with ; are comments."
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Margin="0,0,0,4" Opacity="0.7" Text="Extra comment lines" />
+                    <TextBox Height="60"
+                             AcceptsReturn="True"
+                             Text="{Binding OutputComment, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap" />
+
+                    <CheckBox Margin="0,12,0,0"
+                              Content="Also write a report of what was excluded and why (next to the list, named &quot;&lt;list name&gt; report.txt&quot;)"
+                              IsChecked="{Binding WriteReport, Mode=TwoWay}" />
+
+                    <Button Margin="0,16,0,0"
+                            MinWidth="150"
+                            HorizontalAlignment="Left"
+                            Command="{Binding CreateListCommand}"
+                            Content="Create List..."
+                            IsEnabled="{Binding CanCreateList}"
+                            Style="{DynamicResource AccentButtonStyle}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

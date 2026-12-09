@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/1g1r-retroplay.Core/1g1r-retroplay.Core.csproj" />
+  <Project Path="src/1g1r-retroplay.WPF/1g1r-retroplay.WPF.csproj" />
+  <Project Path="tests/1g1r-retroplay.Core.Tests/1g1r-retroplay.Core.Tests.csproj" />
+</Solution>
