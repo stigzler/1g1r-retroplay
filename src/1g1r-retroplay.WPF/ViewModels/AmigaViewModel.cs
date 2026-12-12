@@ -15,7 +15,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace _1g1r_retroplay.WPF.ViewModels;
 
-public partial class HomeViewModel : ViewModelBase
+public partial class AmigaViewModel : ViewModelBase
 {
     private const string DatFilter = "Logiqx DAT files (*.dat)|*.dat|All files (*.*)|*.*";
     private const string ListFilter = "WHDLoad-Download-Tool lists (*.lst)|*.lst|All files (*.*)|*.*";
@@ -29,7 +29,7 @@ public partial class HomeViewModel : ViewModelBase
     private DatParseResult? _parseResult;
     private bool _isLoading;
 
-    public HomeViewModel(
+    public AmigaViewModel(
         IWelcomeService welcomeService,
         IDialogService dialogService,
         IFileDialogService fileDialogService,
@@ -54,7 +54,7 @@ public partial class HomeViewModel : ViewModelBase
         UnclassifiedTagsText = string.Empty;
         OutputComment = string.Empty;
 
-        Title = "Home";
+        Title = "Amiga (Turran FTP Retroplay)";
 
         UserSettings settings = _userSettingsService.Current;
 

@@ -34,7 +34,16 @@
             <TextBlock FontSize="24" FontWeight="SemiBold" Text="How to build a 1G1R set" />
             <TextBlock Margin="0,8,0,16"
                        Opacity="0.7"
-                       Text="1g1r-retroplay works a bit like ReTool does for No-Intro and Redump DATs, but for Retroplay WHDLoad packs: it reads a DAT, applies your preferences, and writes a list of the archives worth downloading."
+                       Text="1g1r-retroplay works a bit like ReTool does for No-Intro and Redump DATs, but for curated retro sets: it applies your preferences and keeps one playable copy of each game. Each standard has its own page, because each one needs different rules."
+                       TextWrapping="Wrap" />
+
+            <TextBlock Margin="0,8,0,8"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Text="Amiga - Turran FTP Retroplay (WHDLoad)" />
+            <TextBlock Margin="0,0,0,12"
+                       Opacity="0.7"
+                       Text="Reads the Retroplay WHDLoad DAT and writes a .lst list of the archives worth downloading. The installs are already patched, so the output is pick-up-and-play."
                        TextWrapping="Wrap" />
 
             <Border Style="{StaticResource StepCard}">
@@ -54,7 +63,7 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource StepTitle}" Text="2. Load that DAT into 1g1r-retroplay" />
                     <TextBlock Style="{StaticResource StepBody}"
-                               Text="Use Browse... on the Home page. Every filename tag is harvested from the DAT itself, so there is no tag list to maintain. The app remembers the file and reloads it next time." />
+                               Text="Use Browse... on the Amiga page. Every filename tag is harvested from the DAT itself, so there is no tag list to maintain. The app remembers the file and reloads it next time." />
                 </StackPanel>
             </Border>
 
@@ -89,13 +98,67 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Margin="0,16,0,8"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Text="Atari ST - GamebaseST" />
+            <TextBlock Margin="0,0,0,12"
+                       Opacity="0.7"
+                       Text="Reads a GamebaseST collection straight off disk and copies one playable archive per game into a folder. No DAT is involved: the tags come from the filenames."
+                       TextWrapping="Wrap" />
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="1. Point at the Games folder" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Use Browse... on the Atari ST page and pick the Games folder of the collection. It should contain HD, STX and ST subfolders. Any that are missing are reported but do not stop the scan." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="2. Check the priorities" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="The defaults aim at a pick-up-and-play set: a cracked release beats a clean dump because the protection is already gone, and a plain single-file floppy beats a hard-disk install because RetroArch cannot boot the GamebaseST hard-disk format. Reorder any axis to change that." />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Tags the app does not recognise are never merged into another game; they are kept as part of the game's identity and listed under the priorities so you can see them." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="3. Preview the report" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Preview report... writes the full decision report without touching a single archive: for each game it lists the copy that was kept, the copies that lost, and the reason. Use it to check the result before committing disk space." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="4. Create Set" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Choose an output folder and how the files should be written. Copy works across drives, which is what most server setups need; Move frees the space but only deletes the source once the copy has verified." />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="'Multi-disk games' has three settings. The default adds an .m3u playlist inside the zip, as its last entry, so the output stays one flat zip per game and a front end that does not unzip still boots disk one as before. Tick 'unzip ROMs before launching' in LaunchBox and the playlist lands beside its disks, which is what RetroArch's Hatari core needs for disk swapping. Choosing 'unpack into a folder' works with any front end but the output is no longer a copy. Single-disk games stay plain zips in every mode." />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="The output is one flat zip per game, with no subfolders and no extra files, so a Romm-style library imports it without registering anything that is not a game. Three extras are off by default and can be ticked if wanted: keeping the HD / STX / ST folders in the output, writing the decision report, and writing the CSV manifest. A progress panel shows the current stage and file while the copy runs, and the rest of the page is locked until it finishes." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="5. Import the output folder" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Point LaunchBox at the output folder as an Atari ST platform using the Hatari RetroArch core. The .zip files and .m3u playlists both import as normal roms." />
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource StepCard}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource StepTitle}" Text="Where your settings live" />
                     <TextBlock Style="{StaticResource StepBody}"
-                               Text="The DAT path, the folder you last saved a list to, the selection rules and every priority order are stored in %LOCALAPPDATA%\1g1r-retroplay\user-settings.json. Delete that file to go back to the built-in defaults." />
+                               Text="Both pages keep their own paths, selection rules and priority orders in %LOCALAPPDATA%\1g1r-retroplay\user-settings.json. Delete that file to go back to the built-in defaults." />
                 </StackPanel>
-            </Border>
-        </StackPanel>
+            </Border>        </StackPanel>
     </ScrollViewer>
 </UserControl>

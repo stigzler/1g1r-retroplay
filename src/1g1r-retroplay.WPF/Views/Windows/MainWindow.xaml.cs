@@ -31,10 +31,20 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (args.SelectedItemContainer?.Tag is Type viewModelType)
+        if (args.SelectedItemContainer?.Tag is not Type viewModelType)
         {
-            _viewModel.NavigateCommand.Execute(viewModelType);
+            return;
         }
+
+        // A busy page refuses the navigation, so put the highlight back where it was rather than leaving
+        // the pane pointing at a page that never opened.
+        if (!_viewModel.IsNavigationEnabled)
+        {
+            SelectNavigationItem(_viewModel.CurrentPage);
+            return;
+        }
+
+        _viewModel.NavigateCommand.Execute(viewModelType);
     }
 
     /// <summary>

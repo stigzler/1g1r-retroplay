@@ -1,8 +1,16 @@
 # 1g1r-retroplay
 
-Builds a one-game-one-rom (1G1R) list for Retroplay WHDLoad packs. Point the app at the Retroplay
-Logiqx DAT, order the filename tags you care about, and it writes a `.lst` file that
-[WHDLoad-Download-Tool](https://github.com/MrV2K/WHDLoad-Download-Tool) can download from.
+Builds one-game-one-rom (1G1R) "retroplay" sets for the emulator front ends people actually use
+(LaunchBox + RetroArch). Each romset standard gets its own page in the app, because the input shape and the
+things worth preferring are different for each one.
+
+| Page | Input | Output |
+| ---- | ----- | ------ |
+| **Amiga (Turran FTP Retroplay)** | the Retroplay WHDLoad Logiqx DAT | a `.lst` that [WHDLoad-Download-Tool](https://github.com/MrV2K/WHDLoad-Download-Tool) downloads from |
+| **Atari ST (GamebaseST)** | a GamebaseST `Games` folder of `.zip` archives | a folder of archives copied as-is, a CSV manifest and a decision report |
+
+Both pages share the same priority editor: you order the tags you care about and the app picks one archive
+per game using retool's comparison rules.
 
 ## Images
 
@@ -135,6 +143,100 @@ annotated with what removed them, e.g. `- ACSYSDemo (1 release: demo)` or
 `- 20000MeilenUnterDemMeer (1 release: non-English)`. The active settings and priority orders are echoed
 at the top, so a report is self-contained when it is passed on.
 
+## Atari ST (GamebaseST)
+
+The Atari ST page works on a folder tree rather than a DAT. A GamebaseST collection has three tiers under
+`Games`, and each `.zip` holds one game:
+
+| Folder | Contents |
+| ------ | -------- |
+| `HD`  | hard-disk adapted installs - a boot floppy plus a nested `Harddisk.zip` |
+| `STX` | Pasti/STX images of protected originals, which plain floppy images cannot represent |
+| `ST`  | plain `.st` / `.msa` floppy images, the bulk of the library |
+
+The full v3.1d collection is 3,334 archives (HD 62, STX 605, ST 2,667).
+
+### Filenames are tokenised, never regex-stripped
+
+`GamebaseST/Parsing/GamebaseFileNameParser.cs` splits a name into a title plus an ordered list of tags, and
+`GamebaseST/Tags/GamebaseTagClassifier.cs` puts every tag into exactly one axis. Nothing is thrown away
+silently, because the parentheses are not all disposable - they carry age ranges, version numbers,
+languages, publishers and edition names, and punctuation is part of the title:
+
+```
+Fun School 2 (Under 6s).zip            three different products, not one
+Fun School 2 (6 to 8s).zip
+International Karate +.zip             not International Karate
+Hunt for Red October, The (1987)(Argus Press)[cr Automation].zip
+Hunt for Red October, The (1990)(Grandslam)[cr Replicants][t].zip   a different game
+Archipelagos (demo)(1989)(Logotron).zip                            not the retail release
+```
+
+Any tag the profile does not recognise is treated as **part of the game's identity** and the group is listed
+under NEEDS REVIEW in the report. Over-merging destroys games; under-merging only leaves a duplicate to look
+at. On the full collection that is 2 unrecognised tags in 2 groups.
+
+### What gets preferred
+
+The Atari ST defaults are ordered by *pick-up-and-play*, not by authenticity:
+
+| Axis | Default order | Reasoning |
+| ---- | ------------- | --------- |
+| Release quality | `Cracked` > `Plain` > `Verified` > `Original` > `Alt` > `Bad` | A cracked release has had its copy protection removed, so it runs in an emulator without a manual. An `(Original)` / `[!]` / `(Pasti Original)` dump still has the protection on and will refuse to boot or demand a code sheet. |
+| Tier | `ST` > `STX` > `HD` | Plain floppies and STX images both load in RetroArch's Hatari core. A GamebaseST hard-disk install does not: its boot floppy is a GEMUS launch script that looks for a global `BOOT.ST` in the core's system folder, so it silently fails. HD therefore ranks last, and only wins a game that exists no other way. |
+| Crack group | `Replicants` > `Automation` > `Vapour` > `The Medway Boys` > `Pompey Pirates` > `Superior` > `Elite` > `The Empire` > `Delight` > `Klapauzius` > everything else | No community ranking of ST crack groups exists (Atari Legend's crew history is empty, pouet has per-production votes only), so this is a starting point you can reorder. It is only ever compared crack-against-crack. |
+| Language | `En` > `Multi` > `De` > `Fr` > `Sp` > `It` | An untagged name is English. `(M3)` and `(M5)` assign `Multi` and `En`. |
+
+Ties break on the highest version, then the fewest disks, then the publisher if you have asked for
+publishers to count as identity.
+
+`(SW)` shareware and `(PD)` public domain are **identity** tags, not release noise: a shareware episode is a
+different product from the retail game. `(19xx)` occupies the year slot but counts as "no year".
+
+### Output
+
+`GamebaseST/Output/GamebaseOutputWriter.cs` writes one flat `.zip` per game and can copy, copy-and-verify,
+move or hard-link. Copy is the default because it is the only mode that is safe when the source and
+destination are on different volumes, which is the usual server layout. Re-running on its own output is a
+no-op.
+
+Three extras are opt-in and all default off, because the output is normally imported straight into a
+Romm-style library that registers every file it finds as a game: keep the `HD` / `STX` / `ST` folders, write
+`gamebasest report.txt`, and write `gamebasest-manifest.csv`. Turning the tier folders on is the safer
+choice when two tiers hold an archive of the same name, because the flat layout has to rename one.
+
+By default the output is a **straight copy**: one `.zip` per game, byte-identical to the source, because
+the result is the master set that other front ends pull from. 632 of the 3,334 archives in v3.1d hold more
+than one disk image - `Air Support.zip` is `Air Support1.st` + `Air Support2.st`, `Elvira II - The Jaws of
+Cerberus.zip` holds 7 disks, `Mean 18 - The Ultimate Edition.zip` holds 20 - and they stay one zip.
+
+The one thing a plain copy cannot do is swap disks under RetroArch: the Hatari core extracts only the first
+image and offers no disk change unless an `.m3u` is involved. "Multi-disk games" therefore has three settings:
+
+| Setting | Output shape | Works out of the box |
+| --- | --- | --- |
+| **Add an .m3u inside the zip** (default) | still one flat `.zip`, playlist as its **last** member | LaunchBox with "unzip ROMs before launching" |
+| Unpack into a folder | `Air Support\Air Support.m3u` beside its disks | any front end |
+| Leave the zip alone | the untouched `.zip` | single-disk only |
+
+The default keeps Romm-style libraries happy - one zip per game, no subfolders - and is harmless when
+nobody unzips: because the playlist is the **last** member, a front end that loads the zip directly still
+finds a disk image first, exactly as it does today. With "unzip ROMs before launching" ticked, LaunchBox
+extracts the playlist beside its disks and RetroArch resolves the entries against that same folder. The name
+has to match the zip, which it does. On the full collection the default adds 306 playlists over 784 disk
+images, and re-running is still a no-op. Hard-disk installs are never touched, because a playlist of
+`BOOT.st` and `Harddisk.zip` would be nonsense.
+
+`GamebaseST/Selection/GamebaseSelectionReportWriter.cs` writes the same retool-style report as the Amiga
+page, with NEEDS REVIEW first and a HARD-DISK INSTALLS section listing the few games that will need manual
+setup outside RetroArch. It is written only when the user asks for it.
+
+Hard-disk installs are copied **unmodified**. The output is the master set that everything else pulls from,
+so it has to be faithful, and standalone Hatari runs them as-is - its manual documents a GEMDOS interface
+that mounts a host directory as a hard drive, exposed on the command line as `--harddisk`; Steem SSE has the
+same setting. Only RetroArch cannot, because the core is handed a file rather than a folder. Four games in
+the full collection are affected, and the report names them.
+
 ## Settings are remembered
 
 `Services/UserSettingsService.cs` stores the working state in
@@ -159,8 +261,8 @@ Delete the file to get the built-in defaults back.
 
 ## The rest of the shell
 
-- **Help** (bottom of the navigation pane) explains the five-step workflow and links to the DAT archive and
-  to WHDLoad-Download-Tool.
+- **Help** (bottom of the navigation pane) explains the workflow for both standards and links to the DAT
+  archive, WHDLoad-Download-Tool and the GamebaseST forum.
 - The **status bar** along the bottom shows what the app is for, the version from
   `AssemblyInformationalVersion` (set by `<Version>` in `Directory.Build.props`), a download badge that only
   appears when a newer release has been published, and a drag grip that resizes the window - the grip is a
@@ -222,7 +324,7 @@ different repository through `GitHubUpdateChecker.DefaultOwner` / `DefaultReposi
 - `MainViewModel` is the shell. `CurrentPage` is bound to a `ContentControl` inside the `NavigationView`;
   `Resources/DataTemplates.xaml` decides which View renders which ViewModel.
 - Navigation uses iNKORE's `NavigationView`. Each `NavigationViewItem` carries the page ViewModel type in
-  `Tag` (`Tag="{x:Type vm:HomeViewModel}"`); `MainWindow.OnNavigationSelectionChanged` forwards it to
+  `Tag` (`Tag="{x:Type vm:AmigaViewModel}"`); `MainWindow.OnNavigationSelectionChanged` forwards it to
   `MainViewModel.NavigateCommand`, which calls `INavigationService.NavigateTo(Type)`. The service resolves
   the ViewModel from DI and raises `CurrentChanged`. `MainWindow` also mirrors `CurrentPage` back into
   `NavigationView.SelectedItem`, so pages opened from code keep the pane selection in sync.
@@ -250,9 +352,9 @@ Keep WPF types (`Window`, `Dispatcher`, `MessageBox`, ...) out of Core so it sta
 
 ## Changing the application icon
 
-Replace `src/1g1r-retroplay.WPF/Resources/1g1r-ball.png` and build. The `GenerateApplicationIcon` target
+Replace `src/1g1r-retroplay.WPF/Resources/1g1r-icon-512.png` and build. The `GenerateApplicationIcon` target
 runs `build/make-icon.ps1` whenever the PNG is newer than the `.ico`, producing the multi-resolution
-`1g1r-ball.ico` that the compiler needs for the executable icon and that `Window.Icon` embeds. Do not set
+`1g1r-icon.ico` that the compiler needs for the executable icon and that `Window.Icon` embeds. Do not set
 the icon through the Visual Studio project properties: `PackageIcon` only affects a NuGet package, and the
 Resources tab stores the image in a `.resx` that the app never reads.
 

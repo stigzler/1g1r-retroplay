@@ -4,8 +4,12 @@
                     xmlns:pages="clr-namespace:_1g1r_retroplay.WPF.Views.Pages">
 
     <!-- ViewModel -> View mappings used by ContentControl bindings such as MainWindow's CurrentPage. -->
-    <DataTemplate DataType="{x:Type vm:HomeViewModel}">
-        <pages:HomeView />
+    <DataTemplate DataType="{x:Type vm:AmigaViewModel}">
+        <pages:AmigaView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AtariStViewModel}">
+        <pages:AtariStView />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:HelpViewModel}">

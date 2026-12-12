@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 
@@ -15,6 +16,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly IUpdateChecker _updateChecker;
 
     private UpdateInfo? _updateInfo;
+    private ViewModelBase? _observedPage;
 
     public MainViewModel(INavigationService navigationService, IThemeService themeService, IUpdateChecker updateChecker)
     {
@@ -24,16 +26,22 @@ public partial class MainViewModel : ViewModelBase
 
         Title = "1g1r-retroplay";
 
-        _navigationService.CurrentChanged += (_, _) => OnPropertyChanged(nameof(CurrentPage));
+        _navigationService.CurrentChanged += (_, _) => OnCurrentPageChanged();
         _themeService.ThemeChanged += (_, _) => OnPropertyChanged(nameof(IsDarkTheme));
 
-        _navigationService.NavigateTo<HomeViewModel>();
+        _navigationService.NavigateTo<AmigaViewModel>();
 
         // Fire and forget: the badge appears if and when the lookup succeeds.
         _ = CheckForUpdatesAsync();
     }
 
     public ViewModelBase? CurrentPage => _navigationService.Current;
+
+    /// <summary>
+    /// False while the page on screen is running a scan or writing a set. Navigating away would hide the
+    /// progress panel while the work carried on, so the menu items are disabled until it finishes.
+    /// </summary>
+    public bool IsNavigationEnabled => CurrentPage is not IBusyPage busy || !busy.IsBusy;
 
     public string VersionText => $"Version {GetVersion()}";
 
@@ -60,7 +68,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void Navigate(Type? viewModelType)
     {
-        if (viewModelType is not null)
+        if (viewModelType is not null && IsNavigationEnabled)
         {
             _navigationService.NavigateTo(viewModelType);
         }
@@ -76,6 +84,32 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
+
+    private void OnCurrentPageChanged()
+    {
+        if (_observedPage is not null)
+        {
+            _observedPage.PropertyChanged -= OnPagePropertyChanged;
+        }
+
+        _observedPage = CurrentPage;
+
+        if (_observedPage is not null)
+        {
+            _observedPage.PropertyChanged += OnPagePropertyChanged;
+        }
+
+        OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(IsNavigationEnabled));
+    }
+
+    private void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(IBusyPage.IsBusy))
+        {
+            OnPropertyChanged(nameof(IsNavigationEnabled));
+        }
     }
 
     private async Task CheckForUpdatesAsync()

@@ -6,28 +6,30 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>_1g1r_retroplay.WPF</RootNamespace>
     <!-- Win32 icon for the .exe: Explorer, taskbar, Alt+Tab and the window title bar fallback. -->
-    <ApplicationIcon>Resources\1g1r-ball.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\1g1r-icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resources\1g1r-ball.png" />
+    <None Remove="Resources\1g1r-icon-512.png" />
+    <None Remove="Resources\AmigaBoingBall-64px.png" />
+    <None Remove="Resources\atari-st-busy-bee.png" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Embedded so Window.Icon can reference it with a pack URI. -->
-    <Resource Include="Resources\1g1r-ball.ico" />
+    <Resource Include="Resources\1g1r-icon.ico" />
   </ItemGroup>
 
   <!--
     The compiler needs a real .ico for the executable icon, but the artwork is a PNG. Rebuild the .ico
-    whenever the PNG changes so replacing the icon is just a matter of overwriting Resources\1g1r-ball.png.
+    whenever the PNG changes so replacing the icon is just a matter of overwriting Resources\1g1r-icon-512.png.
   -->
   <Target Name="GenerateApplicationIcon"
           BeforeTargets="BeforeBuild"
           Condition="'$(DesignTimeBuild)' != 'true'"
-          Inputs="$(MSBuildProjectDirectory)\Resources\1g1r-ball.png"
-          Outputs="$(MSBuildProjectDirectory)\Resources\1g1r-ball.ico">
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\build\make-icon.ps1&quot; -Png &quot;$(MSBuildProjectDirectory)\Resources\1g1r-ball.png&quot; -Ico &quot;$(MSBuildProjectDirectory)\Resources\1g1r-ball.ico&quot;"
+          Inputs="$(MSBuildProjectDirectory)\Resources\1g1r-icon-512.png"
+          Outputs="$(MSBuildProjectDirectory)\Resources\1g1r-icon.ico">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\..\build\make-icon.ps1&quot; -Png &quot;$(MSBuildProjectDirectory)\Resources\1g1r-icon-512.png&quot; -Ico &quot;$(MSBuildProjectDirectory)\Resources\1g1r-icon.ico&quot;"
           StandardOutputImportance="high"
           StandardErrorImportance="high" />
   </Target>
@@ -48,7 +50,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\1g1r-ball.png" />
+    <Resource Include="Resources\1g1r-icon-512.png" />
+    <Resource Include="Resources\AmigaBoingBall-64px.png" />
+    <Resource Include="Resources\atari-st-busy-bee.png" />
   </ItemGroup>
 
   <ItemGroup>

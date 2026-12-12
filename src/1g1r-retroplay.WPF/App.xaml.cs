@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using System.Windows.Threading;
 
 using _1g1r_retroplay.Core.DependencyInjection;
@@ -64,7 +65,8 @@ public partial class App : Application
 
         // ViewModels: the shell lives for the whole session, pages are recreated per navigation.
         services.AddSingleton<MainViewModel>();
-        services.AddTransient<HomeViewModel>();
+        services.AddTransient<AmigaViewModel>();
+        services.AddTransient<AtariStViewModel>();
         services.AddTransient<HelpViewModel>();
 
         // Windows.
@@ -80,6 +82,7 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _serviceProvider?.GetService<ILogger<App>>()?.LogError(e.Exception, "Unhandled exception");
+        WriteCrashLog(e.Exception);
 
         MessageBox.Show(
             e.Exception.Message,
@@ -88,6 +91,29 @@ public partial class App : Application
             MessageBoxImage.Error);
 
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// The message box shows only the message, and the debug logger is invisible outside a debugger, so keep
+    /// the full exception somewhere the user can find it.
+    /// </summary>
+    private static void WriteCrashLog(Exception exception)
+    {
+        try
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "1g1r-retroplay");
+            Directory.CreateDirectory(folder);
+
+            File.AppendAllText(
+                Path.Combine(folder, "error.log"),
+                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {exception}{Environment.NewLine}{Environment.NewLine}");
+        }
+        catch (Exception logException) when (logException is IOException or UnauthorizedAccessException)
+        {
+            // Losing the log must never replace the error the user is already looking at.
+        }
     }
 }
 

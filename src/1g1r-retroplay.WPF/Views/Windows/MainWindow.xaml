@@ -15,7 +15,7 @@
         ui:ThemeManager.IsThemeAware="True"
         ui:WindowHelper.UseModernWindowStyle="True"
         WindowStartupLocation="CenterScreen"
-        Icon="/Resources/1g1r-ball.ico">
+        Icon="/Resources/1g1r-icon.ico">
 
     <!--
         WindowHelper.UseModernWindowStyle applies the library's window style, which is what makes the window
@@ -55,15 +55,37 @@
                            PaneTitle="{Binding Title}"
                            SelectionChanged="OnNavigationSelectionChanged">
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem Content="Home" Tag="{x:Type vm:HomeViewModel}">
+                <ui:NavigationViewItem Content="Amiga (Turran FTP Retroplay)"
+                                       IsEnabled="{Binding IsNavigationEnabled}"
+                                       Tag="{x:Type vm:AmigaViewModel}">
                     <ui:NavigationViewItem.Icon>
-                        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Home}" />
+                        <!--
+                            16x16 is the size the NavigationViewItem icon presenter is built for. Anything
+                            larger is clipped at its top-left corner. HighQuality makes WPF box-filter the
+                            downscale instead of sampling four pixels, which is what caused the aliasing.
+                        -->
+                        <ui:ImageIcon Width="16"
+                                      Height="16"
+                                      RenderOptions.BitmapScalingMode="HighQuality"
+                                      Source="/Resources/AmigaBoingBall-64px.png" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Atari ST (GamebaseST)"
+                                       IsEnabled="{Binding IsNavigationEnabled}"
+                                       Tag="{x:Type vm:AtariStViewModel}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:ImageIcon Width="16"
+                                      Height="16"
+                                      RenderOptions.BitmapScalingMode="HighQuality"
+                                      Source="/Resources/atari-st-busy-bee.png" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
 
             <ui:NavigationView.FooterMenuItems>
-                <ui:NavigationViewItem Content="Help" Tag="{x:Type vm:HelpViewModel}">
+                <ui:NavigationViewItem Content="Help"
+                                       IsEnabled="{Binding IsNavigationEnabled}"
+                                       Tag="{x:Type vm:HelpViewModel}">
                     <ui:NavigationViewItem.Icon>
                         <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.Help}" />
                     </ui:NavigationViewItem.Icon>
@@ -88,7 +110,7 @@
                 <TextBlock Grid.Column="0"
                            VerticalAlignment="Center"
                            Opacity="0.7"
-                           Text="Retroplay WHDLoad 1G1R list builder"
+                           Text="Retroplay 1G1R set builder"
                            TextTrimming="CharacterEllipsis" />
 
                 <StackPanel Grid.Column="1"
