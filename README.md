@@ -18,7 +18,7 @@ per game using retool's comparison rules.
 
 <img width="1137" height="1007" alt="Screenshot 2026-12-09 194336" src="https://github.com/user-attachments/assets/4688d04f-4c86-4859-9e83-a36da455db8c" />
 
-## Building a 1G1R list
+## Amiga (Turran FTP Retroplay WHDLoad set)
 
 The DAT comes from the Retroplay WHDLoad Packs archive:
 <https://ftp.grandis.nu/turran/FTP/Retroplay%20WHDLoad%20Packs/> (the `Commodore Amiga - WHDLoad - Games`
