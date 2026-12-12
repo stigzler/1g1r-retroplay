@@ -48,9 +48,52 @@ function Stop-Release([string] $Message) {
 function Invoke-Git {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Arguments)
 
-    & git @Arguments
-    if ($LASTEXITCODE -ne 0) {
-        throw "git $($Arguments -join ' ') failed with exit code $LASTEXITCODE."
+    # git writes its progress and its rejection reasons to stderr. PowerShell turns a native command's
+    # stderr into an ErrorRecord, and $ErrorActionPreference = 'Stop' promotes that to a terminating
+    # error, so the push appears to fail while it actually succeeded. Relaxing the preference while
+    # merging the streams keeps the text without turning it into a failure.
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = @(& git @Arguments 2>&1 | ForEach-Object { "$_" })
+        $code = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousPreference
+    }
+
+    $output | ForEach-Object { Write-Output $_ }
+
+    if ($code -ne 0) {
+        throw "git $($Arguments -join ' ') failed with exit code $code."
+    }
+}
+
+# A checkout that is behind origin commits the version bump on top of stale history, so the push is
+# rejected as non-fast-forward after the bump has already been compiled in. Checking before the bump
+# turns that into an ordinary skip, and the build stays green.
+function Assert-BranchIsCurrent([string] $Branch) {
+    $previousPrompt = $env:GIT_TERMINAL_PROMPT
+    $env:GIT_TERMINAL_PROMPT = '0'
+    try {
+        & git fetch --quiet origin $Branch 2>$null | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Write-Log 'Could not reach origin, so the release will be cut from the local history.'
+            return
+        }
+    }
+    finally {
+        $env:GIT_TERMINAL_PROMPT = $previousPrompt
+    }
+
+    $count = @(& git rev-list --count "HEAD..origin/$Branch" 2>$null)
+    if ($LASTEXITCODE -ne 0 -or $count.Count -eq 0) {
+        return
+    }
+
+    $behind = 0
+    if ([int]::TryParse($count[0], [ref] $behind) -and $behind -gt 0) {
+        Stop-Release "origin/$Branch is $behind commit(s) ahead of this checkout, so a release cut now would be rejected. Pull, then rebuild. Nothing was bumped, committed or pushed."
     }
 }
 
@@ -124,6 +167,8 @@ try {
         if ($otherChanges.Count -gt 0) {
             Stop-Release "The working tree has uncommitted changes, so a release now would ship stale code. Commit or stash them first:`n$($otherChanges -join "`n")"
         }
+
+        Assert-BranchIsCurrent $Branch
 
         if ($null -eq $committed -or $working -ne $committed) {
             if ($null -ne $committed -and $working -eq (Get-NextVersion $committed)) {
@@ -204,7 +249,7 @@ try {
             & git tag -d $tag 2>$null | Out-Null
             & git reset --hard HEAD~1 2>$null | Out-Null
 
-            throw "Pushing $tag failed, so the release was rolled back locally: $($_.Exception.Message) Check that this checkout can push to origin."
+            throw "Pushing $tag failed, so the release was rolled back locally: $($_.Exception.Message)`nIf git says the branch is behind, pull and rebuild; the version was not consumed."
         }
 
         Write-Log "Pushed $tag. The release workflow will build and publish it."
