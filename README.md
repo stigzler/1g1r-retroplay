@@ -14,9 +14,9 @@ per game using retool's comparison rules.
 
 ## Images
 
-<img width="1132" height="1358" alt="Screenshot 2026-12-09 194409" src="https://github.com/user-attachments/assets/19d69fa3-dcf4-4706-8fc6-26dd677f599e" />
+<img width="800" alt="Screenshot 2026-12-12 163807" src="https://github.com/user-attachments/assets/f8b5a9f0-7fef-4342-b1cc-f4f8a33dcaba" />
 
-<img width="1137" height="1007" alt="Screenshot 2026-12-09 194336" src="https://github.com/user-attachments/assets/4688d04f-4c86-4859-9e83-a36da455db8c" />
+<img width="800"" alt="Screenshot 2026-12-12 163822" src="https://github.com/user-attachments/assets/21438d4a-883c-44c3-9d9b-36a7008c0b60" />
 
 ## Amiga (Turran FTP Retroplay WHDLoad set)
 
