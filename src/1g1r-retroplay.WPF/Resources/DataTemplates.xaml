@@ -12,6 +12,10 @@
         <pages:AtariStView />
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:CpcViewModel}">
+        <pages:CpcView />
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:HelpViewModel}">
         <pages:HelpView />
     </DataTemplate>

@@ -153,11 +153,53 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Margin="0,16,0,8"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Text="Amstrad CPC - GameBase CPC" />
+            <TextBlock Margin="0,0,0,12"
+                       Opacity="0.7"
+                       Text="Reads the GameBase CPC database and copies the file it names for each game, together with the rest of that game's disks or tape sides. There is nothing to rank: the GameBase authors already made the choice."
+                       TextWrapping="Wrap" />
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="1. Point at the GameBase folder" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Use Browse... on the Amstrad CPC page and pick the folder holding Amstrad CPC.mdb. Its Games folder is read from the same place. The RAW folder, which holds disk images the database never names, is skipped." />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="Reading the .mdb needs the Microsoft Access Database Engine, which this app cannot ship. If it is missing you get a message naming the download rather than a crash." />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap">
+                        <Hyperlink NavigateUri="{Binding GamebaseCpcUrl}" RequestNavigate="OnRequestNavigate">
+                            <Run Text="cpc-power.com/gamebasecpc" />
+                        </Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="2. Choose what decides the set" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="The two modes are exclusive. 'Follow the database' writes every row exactly as GameBase lists it and copies the file that row names - that is the set the GameBase authors curated. 'Use my selections' shows the filters and the language and media priorities, and only the winning row per title is written. Either way a multi-disk game is completed from the folder, so nothing is cut short." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource StepTitle}" Text="3. Choose the layout" />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="RomM / RetroArch is the default: a one-file game sits at the root, a multi-disk game gets a folder of its own holding every part plus an .m3u, and a sibling release sits beside its twin so RomM files them as versions of one game. GameBase reproduces the original letter folders and filenames. Flatten puts every file at the root." />
+                    <TextBlock Style="{StaticResource StepBody}"
+                               Text="The .m3u is what lets RetroArch's Caprice32 core change disks from the Disk Control menu, so it is on by default. CrocoDS reads neither .m3u nor .cdt, so use Caprice32 for tape images. The report and the CSV manifest are off by default because a RomM library would import them as games." />
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource StepCard}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource StepTitle}" Text="Where your settings live" />
                     <TextBlock Style="{StaticResource StepBody}"
-                               Text="Both pages keep their own paths, selection rules and priority orders in %LOCALAPPDATA%\1g1r-retroplay\user-settings.json. Delete that file to go back to the built-in defaults." />
+                               Text="Every page keeps its own paths, selection rules and priority orders in %LOCALAPPDATA%\1g1r-retroplay\user-settings.json. Delete that file to go back to the built-in defaults." />
                 </StackPanel>
             </Border>        </StackPanel>
     </ScrollViewer>

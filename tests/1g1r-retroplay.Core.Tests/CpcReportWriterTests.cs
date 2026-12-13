@@ -1,0 +1,146 @@
+using _1g1r_retroplay.Core.GamebaseCPC.Models;
+using _1g1r_retroplay.Core.GamebaseCPC.Output;
+using _1g1r_retroplay.Core.GamebaseCPC.Selection;
+
+namespace _1g1r_retroplay.Core.Tests;
+
+public sealed class CpcReportWriterTests
+{
+    [Fact]
+    public void BuildContent_summarises_what_the_run_produced()
+    {
+        CpcGameSet single = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+        CpcGameSet multi = CpcFixtures.Set("All-Stars (E)", "A\\All-Stars (E) - Disk 1A.dsk", "A\\All-Stars (E) - Disk 1B.dsk");
+
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [
+                CpcFixtures.OutputSet(single, @"C:\Output"),
+                CpcFixtures.OutputSet(multi, @"C:\Output\All-Stars (E)", @"C:\Output\All-Stars (E)\All-Stars (E).m3u"),
+            ],
+            [
+                CpcFixtures.OutputFile(single, @"C:\Output\Alpha (E).dsk", CpcWriteOutcome.Written),
+                CpcFixtures.OutputFile(multi, @"C:\Output\All-Stars (E)\All-Stars (E) - Disk 1A.dsk", CpcWriteOutcome.Written),
+                CpcFixtures.OutputFile(multi, @"C:\Output\All-Stars (E)\All-Stars (E) - Disk 1B.dsk", CpcWriteOutcome.AlreadyPresent),
+            ]);
+
+        string content = CpcReportWriter.BuildContent(result, new DateTimeOffset(2024, 5, 6, 7, 8, 0, TimeSpan.Zero));
+
+        Assert.Contains("# Amstrad CPC (GameBase CPC)", content, StringComparison.Ordinal);
+        Assert.Contains("2024-05-06 07:08", content, StringComparison.Ordinal);
+        Assert.Contains("| Games written | 2 |", content, StringComparison.Ordinal);
+        Assert.Contains("| Files copied | 3 |", content, StringComparison.Ordinal);
+        Assert.Contains("| Single-file games | 1 |", content, StringComparison.Ordinal);
+        Assert.Contains("| Multi-file games | 1 |", content, StringComparison.Ordinal);
+        Assert.Contains("| Playlists written | 1 |", content, StringComparison.Ordinal);
+        Assert.Contains("| Already present | 1 |", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_lists_a_multi_file_game_and_every_part_it_needed()
+    {
+        CpcGameSet multi = CpcFixtures.Set("All-Stars (E)", "A\\All-Stars (E) - Disk 1A.dsk", "A\\All-Stars (E) - Disk 1B.dsk");
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [CpcFixtures.OutputSet(multi, @"C:\Output\All-Stars (E)", @"C:\Output\All-Stars (E)\All-Stars (E).m3u")],
+            [CpcFixtures.OutputFile(multi, @"C:\Output\All-Stars (E)\All-Stars (E) - Disk 1A.dsk", CpcWriteOutcome.Written)]);
+
+        string content = CpcReportWriter.BuildContent(result);
+
+        Assert.Contains("## Multi-media games", content, StringComparison.Ordinal);
+        Assert.Contains("**All-Stars (E)** (2 files, Disk)", content, StringComparison.Ordinal);
+        Assert.Contains("`All-Stars (E).m3u`", content, StringComparison.Ordinal);
+        Assert.Contains("  - `All-Stars (E) - Disk 1B.dsk`", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_names_a_failure_and_its_error()
+    {
+        CpcGameSet set = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [CpcFixtures.OutputSet(set, @"C:\Output")],
+            [CpcFixtures.OutputFile(set, @"C:\Output\Alpha (E).dsk", CpcWriteOutcome.Failed, "disk full")]);
+
+        string content = CpcReportWriter.BuildContent(result);
+
+        Assert.Contains("## Failed", content, StringComparison.Ordinal);
+        Assert.Contains("**Alpha (E)** — Alpha (E).dsk: disk full", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_groups_the_rows_that_produced_nothing_by_reason()
+    {
+        CpcGameSet set = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [CpcFixtures.OutputSet(set, @"C:\Output")],
+            [CpcFixtures.OutputFile(set, @"C:\Output\Alpha (E).dsk", CpcWriteOutcome.Written)],
+            [
+                new CpcSkippedGame(CpcFixtures.Game("Gone One (E)", "G\\Gone One (E).dsk"), "Not on disk: G\\Gone One (E).dsk"),
+                new CpcSkippedGame(CpcFixtures.Game("Gone Two (E)", "G\\Gone Two (E).dsk"), "Not on disk: G\\Gone Two (E).dsk"),
+                new CpcSkippedGame(CpcFixtures.Game("Adult (E)", "A\\Adult (E).dsk"), "Adult title."),
+            ]);
+
+        string content = CpcReportWriter.BuildContent(result);
+
+        Assert.Contains("## Rows that produced nothing", content, StringComparison.Ordinal);
+        Assert.Contains("### The database names a file that is not in the collection (2)", content, StringComparison.Ordinal);
+        Assert.Contains("- Gone One (E)", content, StringComparison.Ordinal);
+        Assert.Contains("### Adult title. (1)", content, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(CpcOutputLayout.RomM, "RomM layout")]
+    [InlineData(CpcOutputLayout.GameBase, "GameBase layout")]
+    [InlineData(CpcOutputLayout.Flatten, "Flattened layout")]
+    public void BuildContent_explains_the_layout_it_used(CpcOutputLayout layout, string expected)
+    {
+        string content = CpcReportWriter.BuildContent(CpcFixtures.Result(layout, [], []));
+
+        Assert.Contains(expected, content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_mentions_the_playlists_only_when_one_was_written()
+    {
+        CpcGameSet multi = CpcFixtures.Set("All-Stars (E)", "A\\All-Stars (E) - Disk 1A.dsk", "A\\All-Stars (E) - Disk 1B.dsk");
+        CpcGameSet single = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+
+        string withPlaylist = CpcReportWriter.BuildContent(CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [CpcFixtures.OutputSet(multi, @"C:\Output\All-Stars (E)", @"C:\Output\All-Stars (E)\All-Stars (E).m3u")],
+            []));
+
+        string withoutPlaylist = CpcReportWriter.BuildContent(CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [CpcFixtures.OutputSet(single, @"C:\Output")],
+            []));
+
+        Assert.Contains("`.m3u` playlists", withPlaylist, StringComparison.Ordinal);
+        Assert.DoesNotContain("`.m3u` playlists", withoutPlaylist, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_notes_that_some_destinations_were_renamed()
+    {
+        CpcGameSet set = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.Flatten,
+            [CpcFixtures.OutputSet(set, @"C:\Output", renamed: true)],
+            []);
+
+        Assert.Contains("`(2)`, `(3)`", CpcReportWriter.BuildContent(result), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_stays_readable_when_nothing_was_skipped_or_failed()
+    {
+        string content = CpcReportWriter.BuildContent(CpcFixtures.Result(CpcOutputLayout.RomM, [], []));
+
+        Assert.DoesNotContain("## Failed", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("## Multi-media games", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("## Rows that produced nothing", content, StringComparison.Ordinal);
+        Assert.Contains("| Rows that produced nothing | 0 |", content, StringComparison.Ordinal);
+    }
+}

@@ -231,3 +231,71 @@ hold an archive of the same name.
 A user who wants the audit trail or the tier separation ticks a box. Because the
 defaults changed, settings saved by an earlier build still carry the old `true`
 values and must be re-ticked to match the new default.
+
+---
+
+## ADR-014 — Amstrad CPC has no ranking, so the database is the selection
+
+**Context.** The Amiga and Atari ST pipelines rank candidates because a DAT or a
+filename carries competing releases of one title. GameBase CPC does not: its
+`Games` table has one row per game, and each row names the single file the
+GameBase authors decided is the one to run. There is no `CloneOf`, no working
+`Version`, no `CRC` and no region tag to rank on.
+
+**Decision.** Offer two exclusive modes rather than a rank order. *Follow the
+database* (the default) writes every row exactly as listed and copies the file
+that row names. *Use my selections* applies the filters and the language and
+media priority lists, and only the winning row per title is written. Neither mode
+invents a file list: the files copied are always the ones the winning row names,
+plus the other parts of the same game.
+
+**Consequences.** The page has nothing to rank in its default mode, which is
+correct rather than a gap. The language and media lists only order rows that
+compete for one title, which is rare in this database; the page says so. Because
+the two modes are exclusive, a user can never end up with "the database said this
+but the priorities said that".
+
+---
+
+## ADR-015 — Sibling parts are grouped by game, extension and media family
+
+**Context.** GameBase CPC names one file per game, so a multi-disk release has to
+be completed from the folder. The parts are not always distinguishable by the
+`Name` column: `All-Stars (E)` ships both a `Disk 1A-2B` set and a `Side 1A-2B`
+set, `3D Grand Prix (E)` ships `.cdt` and `.dsk` releases and a `- Ubi Soft`
+re-release of each, and `ADI Anglais 3eme (E,F)` numbers two named families
+`1A`/`1B` and `2A`/`2B`.
+
+**Decision.** A sibling belongs to the same set when the game, the extension and
+the media family all match. The family is the part keyword - `Disk`, `Side`,
+`Tape`, `Face`, `Boot Disk`, `Game Disk`, `Program Disk` - and the qualifier is
+the segment immediately before it, taken only when it carries no parentheses. A
+qualifier is a *name* (`Environnement`, `Application`) and is kept; a bracketed
+tag is not. Parts are ordered so the family the database names comes first, then
+by qualifier, then by part number and side.
+
+**Consequences.** A disk release and its cassette twin stay two sets, which is
+what RomM wants from siblings. Re-releases whose filename differs beyond the
+part suffix stay separate games. The `.m3u` for a two-family game lists the
+primary family first, so the core boots the disk the database intended.
+
+---
+
+## ADR-016 — The output layout is a per-system choice, not a global one
+
+**Context.** ADR-013 fixed the Atari ST output as one flat `.zip` per game,
+because a RomM library imports every file it finds and a folder tree adds depth
+with no playback benefit. Amstrad CPC cannot follow that: a multi-disk game has
+to be a folder of loose files plus an `.m3u`, because the core mounts disks from
+the filesystem and cannot read them out of a zip.
+
+**Decision.** Supersede the flat-only rule for CPC specifically. The page offers
+*RomM / RetroArch* (default), *GameBase* and *Flatten*, independently of the
+selection mode. RomM puts a one-file game at the root, a multi-file game in a
+folder of its own with an `.m3u`, and sibling releases side by side. GameBase
+reproduces the original `#`/`A`-`Z` letter folders and the original filenames.
+Flatten puts every file at the root.
+
+**Consequences.** ADR-013 still governs the Atari ST page. The report and the
+manifest stay opt-in everywhere, because they are not game files and a library
+will import them as games.

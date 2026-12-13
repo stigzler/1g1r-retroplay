@@ -8,9 +8,12 @@ things worth preferring are different for each one.
 | ---- | ----- | ------ |
 | **Amiga (Turran FTP Retroplay)** | the Retroplay WHDLoad Logiqx DAT | a `.lst` that [WHDLoad-Download-Tool](https://github.com/MrV2K/WHDLoad-Download-Tool) downloads from |
 | **Atari ST (GamebaseST)** | a GamebaseST `Games` folder of `.zip` archives | a folder of archives copied as-is, a CSV manifest and a decision report |
+| **Amstrad CPC (GameBase CPC)** | a GameBase CPC folder with its `Amstrad CPC.mdb` | a folder of loose `.dsk`/`.cdt` files, a folder plus `.m3u` per multi-disk game |
 
-Both pages share the same priority editor: you order the tags you care about and the app picks one archive
-per game using retool's comparison rules.
+The first two pages share the same priority editor: you order the tags you care about and the app picks one
+archive per game using retool's comparison rules. The CPC page has nothing to rank - the GameBase database
+already names the one file each game runs from - so it copies that file and completes it with the rest of
+the game's disks instead.
 
 ## Images
 
@@ -237,6 +240,71 @@ that mounts a host directory as a hard drive, exposed on the command line as `--
 same setting. Only RetroArch cannot, because the core is handed a file rather than a folder. Four games in
 the full collection are affected, and the report names them.
 
+## Amstrad CPC (GameBase CPC)
+
+The third page takes a GameBase CPC folder - the one holding `Amstrad CPC.mdb` - and writes a playable set.
+The full design is in [`docs/gamebasecpc-amstrad-cpc.md`](docs/gamebasecpc-amstrad-cpc.md).
+
+### There is nothing to rank
+
+The Amiga and Atari ST pages rank candidates because their inputs carry competing releases of one title.
+GameBase CPC does not: its `Games` table has one row per game and each row names the single file the
+GameBase authors decided is the one to run. `CloneOf` is 0 on every row, `Version` is always 1, `CRC` is
+empty and there is no region tag. The page therefore offers two **exclusive** modes rather than a rank order:
+
+| | **Follow the database** (default) | **Use my selections** |
+| --- | --- | --- |
+| Authority | the `Games` table | your filters and priorities |
+| Rows written | every row, exactly as listed | rows passing the filters |
+| File chosen | the row's `Filename` plus its linked parts | the winning row's `Filename` plus its linked parts |
+| Ranking / dedupe | none | optional "one game per title", off by default |
+
+Either way the files copied are the ones the winning row names, plus the other parts of the same game, so a
+multi-disk game is never cut short. That keeps the two modes from ever disagreeing about which file to copy.
+
+### One row, many files
+
+A row names the boot file only. `10 Jeux Spectaculaires (E)` names `… - Disk 1A.dsk`, and `1B`, `2A` and `2B`
+have to be found beside it. `GamebaseCPC/Parsing/CpcFileNameParser.cs` splits a name on `" - "` and looks
+for a part token - `Disk`, `Side`, `Tape`, `Face`, `Boot Disk`, `Game Disk`, `Program Disk`, … - so it can
+tell a part from a title that merely contains the word. A part joins the set when the game, the extension
+and the media family all match:
+
+```
+GroupKey = Family | Extension | BaseName.ToUpperInvariant()
+```
+
+That is what keeps `All-Stars (E) - Disk 1A…2B.dsk` apart from `All-Stars (E) - Side 1A…2B.cdt`, and the
+`.dsk` release of `3D Grand Prix (E)` apart from its `.cdt` twin, which is what RomM calls a sibling rom.
+
+The part order matters too, because it is the order the `.m3u` lists disks in. `ADI Francais 5eme (F)` numbers
+two named families `Environnement 1A/1B` and `Application 2A/2B`; sorting on the number alone would produce a
+playlist that asks the core for the wrong disk second. Parts are ordered by the family the database names
+first, then by qualifier, then by number and side.
+
+### Output
+
+Three layouts, chosen independently of the selection mode:
+
+| Layout | Shape |
+| --- | --- |
+| **RomM / RetroArch** (default) | one file per game at the root; a multi-file game in a folder of its own with an `.m3u`; siblings side by side |
+| GameBase | the original `#`, `A`-`Z` letter folders and the original filenames |
+| Flatten | every file at the root |
+
+The `.m3u` is what lets RetroArch's Caprice32 core swap disks from the Disk Control menu, so it is on by
+default; CrocoDS reads neither `.m3u` nor `.cdt`. The report and the CSV manifest are opt-in and off by
+default for the same reason as on the Atari ST page - a RomM library would import them as games.
+
+On the 2019 collection the defaults produce 3,250 games from 4,240 files, 740 of which are multi-disk or
+multi-tape, and re-running is a no-op.
+
+### The database needs the Access Database Engine
+
+`GamebaseCPC/Database/CpcDatabaseReader.cs` reads the `.mdb` through `Microsoft.ACE.OLEDB.12.0`, falling
+back to `16.0`. The provider is not redistributable with this app, so a machine without it gets a message
+naming the download rather than a crash.
+
 ## Settings are remembered
 
 `Services/UserSettingsService.cs` stores the working state in
@@ -261,8 +329,8 @@ Delete the file to get the built-in defaults back.
 
 ## The rest of the shell
 
-- **Help** (bottom of the navigation pane) explains the workflow for both standards and links to the DAT
-  archive, WHDLoad-Download-Tool and the GamebaseST forum.
+- **Help** (bottom of the navigation pane) explains the workflow for all three standards and links to the DAT
+  archive, WHDLoad-Download-Tool, the GamebaseST forum and GameBase CPC.
 - The **status bar** along the bottom shows what the app is for, the version from
   `AssemblyInformationalVersion` (set by `<Version>` in `Directory.Build.props`), a download badge that only
   appears when a newer release has been published, and a drag grip that resizes the window - the grip is a

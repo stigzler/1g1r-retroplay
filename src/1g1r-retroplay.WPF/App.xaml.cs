@@ -67,6 +67,7 @@ public partial class App : Application
         services.AddSingleton<MainViewModel>();
         services.AddTransient<AmigaViewModel>();
         services.AddTransient<AtariStViewModel>();
+        services.AddTransient<CpcViewModel>();
         services.AddTransient<HelpViewModel>();
 
         // Windows.

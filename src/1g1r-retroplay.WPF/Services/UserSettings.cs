@@ -1,3 +1,5 @@
+using _1g1r_retroplay.Core.GamebaseCPC.Output;
+using _1g1r_retroplay.Core.GamebaseCPC.Selection;
 using _1g1r_retroplay.Core.GamebaseST.Output;
 
 namespace _1g1r_retroplay.WPF.Services;
@@ -6,8 +8,8 @@ namespace _1g1r_retroplay.WPF.Services;
 /// Everything the app remembers between sessions. Stored as JSON under the local application data folder.
 /// </summary>
 /// <remarks>
-/// The two pages keep separate settings so switching standard does not carry one set's paths or priorities
-/// into the other.
+/// The pages keep separate settings so switching standard does not carry one set's paths or priorities
+/// into another.
 /// </remarks>
 public sealed class UserSettings
 {
@@ -72,4 +74,55 @@ public sealed class UserSettings
 
     /// <summary>Ordered priority values per GamebaseST category key.</summary>
     public Dictionary<string, List<string>> GamebasePriorities { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // --- Amstrad CPC (GameBase CPC) -----------------------------------------------------------
+
+    /// <summary>The folder holding <c>Amstrad CPC.mdb</c> and its <c>Games</c> folder.</summary>
+    public string? CpcCollectionRoot { get; set; }
+
+    public string? CpcOutputFolder { get; set; }
+
+    /// <summary>
+    /// Which authority decides the set. The default follows the database, because that is the set the GameBase
+    /// authors curated and this page has no ranking of its own to improve on it.
+    /// </summary>
+    public CpcSelectionMode CpcSelectionMode { get; set; } = CpcSelectionMode.Mdb;
+
+    public CpcOutputLayout CpcOutputLayout { get; set; } = CpcOutputLayout.RomM;
+
+    public CpcCopyMode CpcCopyMode { get; set; } = CpcCopyMode.Copy;
+
+    public bool CpcIncludeCpcPlus { get; set; } = true;
+
+    public int CpcMinimumRating { get; set; } = 1;
+
+    public bool CpcClassicOnly { get; set; }
+
+    public bool CpcFavouritesOnly { get; set; }
+
+    public bool CpcExcludeAdult { get; set; }
+
+    public bool CpcEnglishOnly { get; set; }
+
+    public bool CpcPlayableOnly { get; set; }
+
+    public bool CpcOriginalOnly { get; set; }
+
+    public bool CpcOnePerTitle { get; set; }
+
+    /// <summary>
+    /// On by default: a multi-disk CPC game is unplayable without one, and RomM and RetroArch both read it.
+    /// </summary>
+    public bool CpcWritePlaylist { get; set; } = true;
+
+    /// <summary>
+    /// Off by default, like the Atari ST page: the output folder is meant to be handed straight to a library
+    /// manager, and anything that is not a game file gets imported as one.
+    /// </summary>
+    public bool CpcWriteReport { get; set; }
+
+    public bool CpcWriteManifest { get; set; }
+
+    /// <summary>Ordered priority values per GameBase CPC category key.</summary>
+    public Dictionary<string, List<string>> CpcPriorities { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }

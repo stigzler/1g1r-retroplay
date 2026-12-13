@@ -7,6 +7,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <!-- Reads the GameBase CPC .mdb. Windows-only at runtime; the analyser is silenced in the one file that
+         touches it. -->
+    <PackageReference Include="System.Data.OleDb" Version="10.0.0" />
   </ItemGroup>
 
 </Project>

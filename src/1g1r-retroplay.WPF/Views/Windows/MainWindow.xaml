@@ -80,6 +80,13 @@
                                       Source="/Resources/atari-st-busy-bee.png" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Amstrad CPC (GameBase CPC)"
+                                       IsEnabled="{Binding IsNavigationEnabled}"
+                                       Tag="{x:Type vm:CpcViewModel}">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.KeyboardClassic}" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
 
             <ui:NavigationView.FooterMenuItems>

@@ -16,6 +16,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<IWelcomeService, WelcomeService>();
         services.AddSingleton<IWhdLoadService, WhdLoadService>();
         services.AddSingleton<IGamebaseStService, GamebaseStService>();
+        services.AddSingleton<IGamebaseCpcService, GamebaseCpcService>();
 
         // The update check runs once per session, so one long-lived client is enough.
         services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(30) });

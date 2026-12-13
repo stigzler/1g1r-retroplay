@@ -1,0 +1,424 @@
+<UserControl x:Class="_1g1r_retroplay.WPF.Views.Pages.CpcView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+             xmlns:vm="clr-namespace:_1g1r_retroplay.WPF.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:CpcViewModel}"
+             mc:Ignorable="d">
+
+    <Grid>
+        <ScrollViewer Padding="32"
+                      IsEnabled="{Binding IsNotBusy}"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal">
+                    <ui:FontIcon VerticalAlignment="Center"
+                                 FontSize="34"
+                                 Icon="{x:Static ui:SegoeFluentIcons.KeyboardClassic}" />
+                    <TextBlock Padding="10,0,0,0"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Text="Amstrad CPC - GameBase CPC" />
+                </StackPanel>
+                <TextBlock Margin="0,8,0,16"
+                           MaxWidth="760"
+                           HorizontalAlignment="Left"
+                           Opacity="0.7"
+                           Text="Builds a set from GameBase CPC. The database names the one file each game runs from; this page copies that file and every other part of the same game - the other disks, the other sides of the tape, the boot disk - into a shape RomM and RetroArch understand. There is nothing to rank, because the GameBase authors already made the choice."
+                           TextWrapping="Wrap" />
+
+                <Border Margin="0,0,0,16"
+                        Padding="20"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource ControlCornerRadius}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="GameBase CPC collection" />
+                        <TextBlock Margin="0,2,0,10"
+                                   Opacity="0.7"
+                                   Text="Point at the folder holding Amstrad CPC.mdb. Its Games folder is read from the same place; the RAW folder, which holds Amstrad disk images the database never names, is ignored."
+                                   TextWrapping="Wrap" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     VerticalAlignment="Center"
+                                     IsReadOnly="True"
+                                     Text="{Binding CollectionRoot, Mode=OneWay}"
+                                     TextWrapping="NoWrap" />
+                            <Button Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    MinWidth="110"
+                                    Command="{Binding BrowseCollectionRootCommand}"
+                                    Content="Browse..." />
+                            <Button Grid.Column="2"
+                                    Margin="8,0,0,0"
+                                    MinWidth="110"
+                                    Command="{Binding RescanCommand}"
+                                    Content="Rescan" />
+                        </Grid>
+
+                        <TextBlock Margin="0,10,0,0"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding ScanSummary}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,2,0,0"
+                                   Opacity="0.7"
+                                   Text="{Binding SelectionSummary}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,2,0,0"
+                                   FontFamily="Consolas"
+                                   FontSize="11"
+                                   Opacity="0.6"
+                                   Text="{Binding ProgressText}"
+                                   TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,0,16"
+                        Padding="20"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource ControlCornerRadius}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="What decides the set" />
+                        <TextBlock Margin="0,2,0,10"
+                                   Opacity="0.7"
+                                   Text="These two are exclusive. Either the database is the authority and nothing is filtered, or your selections are and the winners are picked for you. The files copied for a game are the same either way: the one its row names, plus the rest of that game's parts."
+                                   TextWrapping="Wrap" />
+
+                        <ComboBox MinWidth="340"
+                                  HorizontalAlignment="Left"
+                                  DisplayMemberPath="DisplayName"
+                                  ItemsSource="{Binding SelectionModes}"
+                                  SelectedItem="{Binding SelectedSelectionMode, Mode=TwoWay}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   MaxWidth="720"
+                                   HorizontalAlignment="Left"
+                                   Opacity="0.7"
+                                   Text="{Binding SelectedSelectionMode.Description}"
+                                   TextWrapping="Wrap" />
+
+                        <!--
+                            The whole selection panel is hidden in database mode: it would have no effect there,
+                            and leaving it visible would suggest that it does.
+                        -->
+                        <StackPanel Visibility="{Binding IsUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid Margin="0,18,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Text="Priorities" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+                                    <Button MinWidth="96"
+                                            Command="{Binding ExpandAllCommand}"
+                                            Content="Expand all" />
+                                    <Button Margin="4,0,0,0"
+                                            MinWidth="96"
+                                            Command="{Binding CollapseAllCommand}"
+                                            Content="Collapse all" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Margin="0,0,0,12"
+                                       MaxWidth="760"
+                                       HorizontalAlignment="Left"
+                                       Opacity="0.7"
+                                       Text="Move the values you want into the priority list and order them. The first matching value wins. The default order favours an English disk image: a tape image cannot be loaded by the Caprice32 core at all, and the .cpr cartridge needs a 6128 Plus."
+                                       TextWrapping="Wrap" />
+
+                            <ItemsControl Margin="0,0,0,8" ItemsSource="{Binding Priorities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PriorityCategoryViewModel}">
+                                        <Border Margin="0,0,0,12"
+                                                Padding="16"
+                                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="{DynamicResource ControlCornerRadius}">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Button Grid.Column="0"
+                                                            Width="32"
+                                                            Height="32"
+                                                            Margin="0,0,10,0"
+                                                            VerticalAlignment="Top"
+                                                            Command="{Binding ToggleExpandedCommand}"
+                                                            Content="{Binding ChevronGlyph}"
+                                                            FontSize="14"
+                                                            ToolTip="Show or hide this section" />
+
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
+                                                        <TextBlock Margin="0,2,0,0"
+                                                                   Opacity="0.7"
+                                                                   Text="{Binding OrderSummary}"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <StackPanel Margin="0,12,0,0"
+                                                            Visibility="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                    <TextBlock Margin="0,0,0,10"
+                                                               Opacity="0.7"
+                                                               Text="{Binding Description}"
+                                                               TextWrapping="Wrap" />
+
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <StackPanel Grid.Column="0">
+                                                            <TextBlock Margin="0,0,0,4" Opacity="0.7" Text="Available" />
+                                                            <ListBox MinHeight="150"
+                                                                     MaxHeight="360"
+                                                                     DisplayMemberPath="DisplayText"
+                                                                     ItemsSource="{Binding Available}"
+                                                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                                     SelectedItem="{Binding SelectedAvailable, Mode=TwoWay}" />
+                                                        </StackPanel>
+
+                                                        <StackPanel Grid.Column="1"
+                                                                    Margin="8,24,8,0"
+                                                                    VerticalAlignment="Top">
+                                                            <Button Margin="0,0,0,4"
+                                                                    MinWidth="104"
+                                                                    Command="{Binding AddCommand}"
+                                                                    Content="Add &gt;" />
+                                                            <Button Margin="0,0,0,4"
+                                                                    MinWidth="104"
+                                                                    Command="{Binding AddAllCommand}"
+                                                                    Content="Add all &gt;&gt;" />
+                                                            <Button MinWidth="104"
+                                                                    Margin="0,0,0,4"
+                                                                    Command="{Binding RemoveCommand}"
+                                                                    Content="&lt; Remove" />
+                                                            <Button MinWidth="104"
+                                                                    Command="{Binding RemoveAllCommand}"
+                                                                    Content="&lt; Remove all"
+                                                                    Visibility="{Binding CanRemoveAll, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                        </StackPanel>
+
+                                                        <StackPanel Grid.Column="2">
+                                                            <TextBlock Margin="0,0,0,4" Opacity="0.7" Text="Priority (highest first)" />
+                                                            <ListBox MinHeight="150"
+                                                                     MaxHeight="360"
+                                                                     DisplayMemberPath="DisplayText"
+                                                                     ItemsSource="{Binding Priority}"
+                                                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                                     SelectedItem="{Binding SelectedPriority, Mode=TwoWay}" />
+                                                            <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                                                                <Button MinWidth="84"
+                                                                        Command="{Binding MoveUpCommand}"
+                                                                        Content="Move up" />
+                                                                <Button Margin="4,0,0,0"
+                                                                        MinWidth="84"
+                                                                        Command="{Binding MoveDownCommand}"
+                                                                        Content="Move down" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="Filters" />
+                            <TextBlock Margin="0,2,0,10"
+                                       Opacity="0.7"
+                                       Text="Everything is off by default, so the starting point is the whole database. Each one you tick narrows it."
+                                       TextWrapping="Wrap" />
+
+                            <CheckBox Content="Include the [CPC+] variants (they need a 6128 Plus)"
+                                      IsChecked="{Binding IncludeCpcPlus, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Only games flagged Classic"
+                                      IsChecked="{Binding ClassicOnly, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Only games flagged as a favourite"
+                                      IsChecked="{Binding FavouritesOnly, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Exclude adult games"
+                                      IsChecked="{Binding ExcludeAdult, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Only releases that include English"
+                                      IsChecked="{Binding EnglishOnly, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Only games the database marks playable"
+                                      IsChecked="{Binding PlayableOnly, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Only games the database marks as an original release"
+                                      IsChecked="{Binding OriginalOnly, Mode=TwoWay}" />
+                            <CheckBox Margin="0,6,0,0"
+                                      Content="Keep one game per title (1G1R)"
+                                      IsChecked="{Binding OnePerTitle, Mode=TwoWay}"
+                                      ToolTip="Off by default: the collection ships regional and budget re-releases as siblings, and RomM treats siblings as versions of one game." />
+
+                            <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                                <TextBlock VerticalAlignment="Center" Text="Minimum rating" />
+                                <ComboBox Width="90"
+                                          Margin="10,0,0,0"
+                                          SelectedIndex="{Binding MinimumRatingIndex, Mode=TwoWay}">
+                                    <ComboBoxItem Content="1 - any" />
+                                    <ComboBoxItem Content="2" />
+                                    <ComboBoxItem Content="3" />
+                                    <ComboBoxItem Content="4" />
+                                    <ComboBoxItem Content="5 - best" />
+                                </ComboBox>
+                            </StackPanel>
+
+                            <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Text="Active order" />
+                            <TextBlock Margin="0,2,0,0"
+                                       FontFamily="Consolas"
+                                       FontSize="11"
+                                       Opacity="0.7"
+                                       Text="{Binding PrioritiesSummary}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,0,16"
+                        Padding="20"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource ControlCornerRadius}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="Output" />
+                        <TextBlock Margin="0,2,0,10"
+                                   Opacity="0.7"
+                                   Text="Where the set goes and how the files are arranged. Keep the report and the manifest switched off if the output folder is going straight into RomM, because anything that is not a game file gets imported as one."
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Margin="0,0,0,4" Opacity="0.7" Text="Output folder" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     VerticalAlignment="Center"
+                                     IsReadOnly="True"
+                                     Text="{Binding OutputFolder, Mode=OneWay}"
+                                     TextWrapping="NoWrap" />
+                            <Button Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    MinWidth="110"
+                                    Command="{Binding BrowseOutputFolderCommand}"
+                                    Content="Browse..." />
+                        </Grid>
+
+                        <TextBlock Margin="0,12,0,4" Opacity="0.7" Text="How the files are arranged" />
+                        <ComboBox MinWidth="320"
+                                  HorizontalAlignment="Left"
+                                  DisplayMemberPath="DisplayName"
+                                  ItemsSource="{Binding Layouts}"
+                                  SelectedItem="{Binding SelectedLayout, Mode=TwoWay}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   MaxWidth="720"
+                                   HorizontalAlignment="Left"
+                                   Opacity="0.7"
+                                   Text="{Binding SelectedLayout.Description}"
+                                   TextWrapping="Wrap" />
+
+                        <TextBlock Margin="0,12,0,4" Opacity="0.7" Text="How files are written" />
+                        <ComboBox MinWidth="240"
+                                  HorizontalAlignment="Left"
+                                  DisplayMemberPath="DisplayName"
+                                  ItemsSource="{Binding CopyModes}"
+                                  SelectedItem="{Binding SelectedCopyMode, Mode=TwoWay}" />
+                        <TextBlock Margin="0,4,0,0"
+                                   MaxWidth="720"
+                                   HorizontalAlignment="Left"
+                                   Opacity="0.7"
+                                   Text="{Binding SelectedCopyMode.Description}"
+                                   TextWrapping="Wrap" />
+
+                        <CheckBox Margin="0,12,0,0"
+                                  Content="Write an .m3u beside multi-disk games"
+                                  IsChecked="{Binding WritePlaylist, Mode=TwoWay}"
+                                  ToolTip="Only applies to the RomM layout. RetroArch's Caprice32 core reads it through the Disk Control menu; without one a multi-disk game stops at disk one." />
+                        <CheckBox Margin="0,6,0,0"
+                                  Content="Also write the report (gamebasecpc-report.md)"
+                                  IsChecked="{Binding WriteReport, Mode=TwoWay}" />
+                        <CheckBox Margin="0,6,0,0"
+                                  Content="Also write the CSV manifest (gamebasecpc-manifest.csv)"
+                                  IsChecked="{Binding WriteManifest, Mode=TwoWay}" />
+
+                        <TextBlock Margin="0,12,0,0"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding PreviewSummary}"
+                                   TextWrapping="Wrap" />
+
+                        <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+                            <Button MinWidth="170"
+                                    Command="{Binding PreviewReportCommand}"
+                                    Content="Preview report..."
+                                    IsEnabled="{Binding HasCollection}" />
+                            <Button Margin="8,0,0,0"
+                                    MinWidth="170"
+                                    Command="{Binding CreateSetCommand}"
+                                    Content="Create Set..."
+                                    IsEnabled="{Binding CanCreateSet}"
+                                    Style="{DynamicResource AccentButtonStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--
+            The busy panel sits outside the disabled ScrollViewer so the bar keeps animating while every other
+            control on the page is locked out. Its background must be one of the opaque "Solid" fills: the
+            card fills are translucent, so the page text underneath shows through the panel.
+        -->
+        <Border Margin="0,0,0,24"
+                Padding="20"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource ControlCornerRadius}"
+                Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel Width="520">
+                <TextBlock FontWeight="SemiBold" Text="{Binding BusyTitle}" />
+                <ProgressBar Height="6"
+                             Margin="0,8,0,0"
+                             IsIndeterminate="{Binding IsBusyIndeterminate}"
+                             Maximum="100"
+                             Minimum="0"
+                             Value="{Binding BusyPercent, Mode=OneWay}" />
+                <TextBlock Margin="0,6,0,0"
+                           FontFamily="Consolas"
+                           FontSize="11"
+                           Opacity="0.7"
+                           Text="{Binding ProgressText}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
