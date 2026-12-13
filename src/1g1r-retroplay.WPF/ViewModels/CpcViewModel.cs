@@ -29,7 +29,7 @@ namespace _1g1r_retroplay.WPF.ViewModels;
 /// </remarks>
 public partial class CpcViewModel : ViewModelBase, IBusyPage
 {
-    private const string ReportFileName = "gamebasecpc-report.md";
+    private const string ReportFileName = "gamebasecpc report.txt";
     private const string ManifestFileName = "gamebasecpc-manifest.csv";
 
     private readonly IGamebaseCpcService _cpcService;

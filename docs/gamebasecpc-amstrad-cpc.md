@@ -236,11 +236,27 @@ counts as present.
 
 ### Side artefacts
 
-The report (`gamebasecpc-report.md`) and the manifest
+The report (`gamebasecpc report.txt`) and the manifest
 (`gamebasecpc-manifest.csv`) are opt-in and off by default, because they are not
 game files and a RomM library would import them as games. The report lists every
 multi-media game with its parts and playlist, and groups the rows that produced
 nothing by reason.
+
+Both side artefacts follow the same conventions as the Amiga and Atari ST pages,
+so the three pipelines stay interchangeable for the user:
+
+| Artefact | Name | Format |
+|---|---|---|
+| Report | `<dat name> report.txt` (Amiga), `gamebasest report.txt` (Atari ST), `gamebasecpc report.txt` (CPC) | Plain text, `.txt`, UTF-8 without a BOM, CRLF |
+| Manifest | `gamebasecpc-manifest.csv` | CSV, `.csv` |
+
+The report is **plain text, never Markdown**, even though a `.txt` file can carry
+Markdown. It uses the shared house style: a header block of `Label: value` lines,
+an upper-case `SECTIONS` index whose headings are underlined with `=`, and
+hyphen-prefixed list items. Anything that reads a report by hand, or a support
+request that quotes one, therefore looks the same whichever page produced it.
+A unit test (`BuildContent_is_plain_text_and_never_markdown`) fails the build if
+Markdown syntax creeps back in.
 
 ## Known traps
 

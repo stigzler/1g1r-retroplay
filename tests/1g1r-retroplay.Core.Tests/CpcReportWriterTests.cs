@@ -26,14 +26,14 @@ public sealed class CpcReportWriterTests
 
         string content = CpcReportWriter.BuildContent(result, new DateTimeOffset(2024, 5, 6, 7, 8, 0, TimeSpan.Zero));
 
-        Assert.Contains("# Amstrad CPC (GameBase CPC)", content, StringComparison.Ordinal);
+        Assert.Contains("Romset standard: GameBase CPC (Amstrad CPC)", content, StringComparison.Ordinal);
         Assert.Contains("2024-05-06 07:08", content, StringComparison.Ordinal);
-        Assert.Contains("| Games written | 2 |", content, StringComparison.Ordinal);
-        Assert.Contains("| Files copied | 3 |", content, StringComparison.Ordinal);
-        Assert.Contains("| Single-file games | 1 |", content, StringComparison.Ordinal);
-        Assert.Contains("| Multi-file games | 1 |", content, StringComparison.Ordinal);
-        Assert.Contains("| Playlists written | 1 |", content, StringComparison.Ordinal);
-        Assert.Contains("| Already present | 1 |", content, StringComparison.Ordinal);
+        Assert.Contains("Games written: 2", content, StringComparison.Ordinal);
+        Assert.Contains("Files copied: 3", content, StringComparison.Ordinal);
+        Assert.Contains("Single-file games: 1", content, StringComparison.Ordinal);
+        Assert.Contains("Multi-file games: 1", content, StringComparison.Ordinal);
+        Assert.Contains("Playlists written: 1", content, StringComparison.Ordinal);
+        Assert.Contains("Already present: 1", content, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -47,10 +47,10 @@ public sealed class CpcReportWriterTests
 
         string content = CpcReportWriter.BuildContent(result);
 
-        Assert.Contains("## Multi-media games", content, StringComparison.Ordinal);
-        Assert.Contains("**All-Stars (E)** (2 files, Disk)", content, StringComparison.Ordinal);
-        Assert.Contains("`All-Stars (E).m3u`", content, StringComparison.Ordinal);
-        Assert.Contains("  - `All-Stars (E) - Disk 1B.dsk`", content, StringComparison.Ordinal);
+        Assert.Contains("MULTI-MEDIA GAMES", content, StringComparison.Ordinal);
+        Assert.Contains("All-Stars (E)  (2 files, Disk)", content, StringComparison.Ordinal);
+        Assert.Contains("playlist: All-Stars (E).m3u", content, StringComparison.Ordinal);
+        Assert.Contains("  All-Stars (E) - Disk 1B.dsk", content, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -64,8 +64,8 @@ public sealed class CpcReportWriterTests
 
         string content = CpcReportWriter.BuildContent(result);
 
-        Assert.Contains("## Failed", content, StringComparison.Ordinal);
-        Assert.Contains("**Alpha (E)** — Alpha (E).dsk: disk full", content, StringComparison.Ordinal);
+        Assert.Contains("FAILED", content, StringComparison.Ordinal);
+        Assert.Contains("Alpha (E)  Alpha (E).dsk: disk full", content, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -84,10 +84,10 @@ public sealed class CpcReportWriterTests
 
         string content = CpcReportWriter.BuildContent(result);
 
-        Assert.Contains("## Rows that produced nothing", content, StringComparison.Ordinal);
-        Assert.Contains("### The database names a file that is not in the collection (2)", content, StringComparison.Ordinal);
-        Assert.Contains("- Gone One (E)", content, StringComparison.Ordinal);
-        Assert.Contains("### Adult title. (1)", content, StringComparison.Ordinal);
+        Assert.Contains("ROWS THAT PRODUCED NOTHING", content, StringComparison.Ordinal);
+        Assert.Contains("The database names a file that is not in the collection (2)", content, StringComparison.Ordinal);
+        Assert.Contains("  Gone One (E)", content, StringComparison.Ordinal);
+        Assert.Contains("Adult title. (1)", content, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -117,8 +117,8 @@ public sealed class CpcReportWriterTests
             [CpcFixtures.OutputSet(single, @"C:\Output")],
             []));
 
-        Assert.Contains("`.m3u` playlists", withPlaylist, StringComparison.Ordinal);
-        Assert.DoesNotContain("`.m3u` playlists", withoutPlaylist, StringComparison.Ordinal);
+        Assert.Contains(".m3u playlists", withPlaylist, StringComparison.Ordinal);
+        Assert.DoesNotContain(".m3u playlists", withoutPlaylist, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class CpcReportWriterTests
             [CpcFixtures.OutputSet(set, @"C:\Output", renamed: true)],
             []);
 
-        Assert.Contains("`(2)`, `(3)`", CpcReportWriter.BuildContent(result), StringComparison.Ordinal);
+        Assert.Contains("(2), (3)...", CpcReportWriter.BuildContent(result), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -138,9 +138,30 @@ public sealed class CpcReportWriterTests
     {
         string content = CpcReportWriter.BuildContent(CpcFixtures.Result(CpcOutputLayout.RomM, [], []));
 
-        Assert.DoesNotContain("## Failed", content, StringComparison.Ordinal);
-        Assert.DoesNotContain("## Multi-media games", content, StringComparison.Ordinal);
-        Assert.DoesNotContain("## Rows that produced nothing", content, StringComparison.Ordinal);
-        Assert.Contains("| Rows that produced nothing | 0 |", content, StringComparison.Ordinal);
+        // The section index always lists the names, so look for the underlined headings instead.
+        Assert.DoesNotContain("FAILED\r\n======", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("MULTI-MEDIA GAMES\r\n=================", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("ROWS THAT PRODUCED NOTHING\r\n==========================", content, StringComparison.Ordinal);
+        Assert.Contains("Rows that produced nothing: 0", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildContent_is_plain_text_and_never_markdown()
+    {
+        CpcGameSet multi = CpcFixtures.Set("All-Stars (E)", "A\\All-Stars (E) - Disk 1A.dsk", "A\\All-Stars (E) - Disk 1B.dsk");
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [
+                CpcFixtures.OutputSet(multi, @"C:\Output\All-Stars (E)", @"C:\Output\All-Stars (E)\All-Stars (E).m3u"),
+            ],
+            [CpcFixtures.OutputFile(multi, @"C:\Output\All-Stars (E)\All-Stars (E) - Disk 1A.dsk", CpcWriteOutcome.Failed, "disk full")],
+            [new CpcSkippedGame(CpcFixtures.Game("Gone One (E)", "G\\Gone One (E).dsk"), "Adult title.")]);
+
+        string content = CpcReportWriter.BuildContent(result);
+
+        Assert.DoesNotContain("**", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("## ", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("`", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("| ", content, StringComparison.Ordinal);
     }
 }

@@ -294,7 +294,9 @@ Three layouts, chosen independently of the selection mode:
 
 The `.m3u` is what lets RetroArch's Caprice32 core swap disks from the Disk Control menu, so it is on by
 default; CrocoDS reads neither `.m3u` nor `.cdt`. The report and the CSV manifest are opt-in and off by
-default for the same reason as on the Atari ST page - a RomM library would import them as games.
+default for the same reason as on the Atari ST page - a RomM library would import them as games. The report
+is `gamebasecpc report.txt`, plain text in the same style as the Amiga and Atari ST reports, and the manifest
+is `gamebasecpc-manifest.csv`.
 
 On the 2019 collection the defaults produce 3,250 games from 4,240 files, 740 of which are multi-disk or
 multi-tape, and re-running is a no-op.
