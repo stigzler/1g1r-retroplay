@@ -12,6 +12,7 @@
   <ItemGroup>
     <None Remove="Resources\1g1r-icon-512.png" />
     <None Remove="Resources\AmigaBoingBall-64px.png" />
+    <None Remove="Resources\amstradCPC.png" />
     <None Remove="Resources\atari-st-busy-bee.png" />
   </ItemGroup>
 
@@ -52,6 +53,7 @@
   <ItemGroup>
     <Resource Include="Resources\1g1r-icon-512.png" />
     <Resource Include="Resources\AmigaBoingBall-64px.png" />
+    <Resource Include="Resources\amstradCPC.png" />
     <Resource Include="Resources\atari-st-busy-bee.png" />
   </ItemGroup>
 

@@ -37,6 +37,32 @@ public sealed class CpcReportWriterTests
     }
 
     [Fact]
+    public void BuildContent_lists_every_single_file_game_it_wrote()
+    {
+        CpcGameSet alpha = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+        CpcGameSet beta = CpcFixtures.Set("Beta (E)", "B\\Beta (E).cdt");
+        CpcGameSet multi = CpcFixtures.Set("All-Stars (E)", "A\\All-Stars (E) - Disk 1A.dsk", "A\\All-Stars (E) - Disk 1B.dsk");
+
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [
+                CpcFixtures.OutputSet(alpha, @"C:\Output"),
+                CpcFixtures.OutputSet(beta, @"C:\Output"),
+                CpcFixtures.OutputSet(multi, @"C:\Output\All-Stars (E)", @"C:\Output\All-Stars (E)\All-Stars (E).m3u"),
+            ],
+            []);
+
+        string content = CpcReportWriter.BuildContent(result);
+
+        Assert.Contains("SINGLE-FILE GAMES\r\n=================", content, StringComparison.Ordinal);
+        Assert.Contains("Alpha (E)  Alpha (E).dsk", content, StringComparison.Ordinal);
+        Assert.Contains("Beta (E)  Beta (E).cdt", content, StringComparison.Ordinal);
+
+        // The multi-file game belongs to its own section, not this one.
+        Assert.DoesNotContain("All-Stars (E)  All-Stars (E) - Disk 1A.dsk", content, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BuildContent_lists_a_multi_file_game_and_every_part_it_needed()
     {
         CpcGameSet multi = CpcFixtures.Set("All-Stars (E)", "A\\All-Stars (E) - Disk 1A.dsk", "A\\All-Stars (E) - Disk 1B.dsk");
@@ -141,6 +167,7 @@ public sealed class CpcReportWriterTests
         // The section index always lists the names, so look for the underlined headings instead.
         Assert.DoesNotContain("FAILED\r\n======", content, StringComparison.Ordinal);
         Assert.DoesNotContain("MULTI-MEDIA GAMES\r\n=================", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("SINGLE-FILE GAMES\r\n=================", content, StringComparison.Ordinal);
         Assert.DoesNotContain("ROWS THAT PRODUCED NOTHING\r\n==========================", content, StringComparison.Ordinal);
         Assert.Contains("Rows that produced nothing: 0", content, StringComparison.Ordinal);
     }

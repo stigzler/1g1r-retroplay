@@ -84,7 +84,10 @@
                                        IsEnabled="{Binding IsNavigationEnabled}"
                                        Tag="{x:Type vm:CpcViewModel}">
                     <ui:NavigationViewItem.Icon>
-                        <ui:FontIcon Icon="{x:Static ui:SegoeFluentIcons.KeyboardClassic}" />
+                        <ui:ImageIcon Width="16"
+                                      Height="16"
+                                      RenderOptions.BitmapScalingMode="HighQuality"
+                                      Source="/Resources/amstradCPC.png" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>

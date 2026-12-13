@@ -29,6 +29,7 @@ public static class CpcReportWriter
         AppendSectionIndex(builder);
         AppendFailures(builder, result);
         AppendMultiFile(builder, result);
+        AppendSingleFile(builder, result);
         AppendSkipped(builder, result);
         AppendNotes(builder, result);
 
@@ -78,6 +79,7 @@ public static class CpcReportWriter
             .Append(Separator).Append(Separator);
         builder.Append("* FAILED").Append(Separator);
         builder.Append("* MULTI-MEDIA GAMES").Append(Separator);
+        builder.Append("* SINGLE-FILE GAMES").Append(Separator);
         builder.Append("* ROWS THAT PRODUCED NOTHING").Append(Separator);
         builder.Append("* NOTES").Append(Separator).Append(Separator).Append(Separator);
     }
@@ -143,6 +145,31 @@ public static class CpcReportWriter
             {
                 builder.Append("  ").Append(file.Parts.FileName).Append(Separator);
             }
+        }
+
+        builder.Append(Separator).Append(Separator);
+    }
+
+    private static void AppendSingleFile(StringBuilder builder, CpcOutputResult result)
+    {
+        List<CpcOutputSet> single = [.. result.Sets
+            .Where(set => !set.Set.IsMultiFile)
+            .OrderBy(set => set.Set.Game.Name, StringComparer.OrdinalIgnoreCase)];
+
+        if (single.Count == 0)
+        {
+            return;
+        }
+
+        AppendHeading(
+            builder,
+            "SINGLE-FILE GAMES",
+            "These games are one file each, so they were copied without a folder or a playlist.");
+
+        foreach (CpcOutputSet set in single)
+        {
+            builder.Append(set.Set.Game.Name).Append("  ")
+                .Append(set.Set.Primary.Parts.FileName).Append(Separator);
         }
 
         builder.Append(Separator).Append(Separator);

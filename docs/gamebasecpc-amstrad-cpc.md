@@ -238,9 +238,10 @@ counts as present.
 
 The report (`gamebasecpc report.txt`) and the manifest
 (`gamebasecpc-manifest.csv`) are opt-in and off by default, because they are not
-game files and a RomM library would import them as games. The report lists every
-multi-media game with its parts and playlist, and groups the rows that produced
-nothing by reason.
+game files and a RomM library would import them as games. The report is the audit
+trail for a run: it lists **every** game that was written, single-file games one
+line each and multi-media games with their parts and playlist, then groups the
+rows that produced nothing by reason.
 
 Both side artefacts follow the same conventions as the Amiga and Atari ST pages,
 so the three pipelines stay interchangeable for the user:
