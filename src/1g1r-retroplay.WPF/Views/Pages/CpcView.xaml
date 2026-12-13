@@ -363,7 +363,7 @@
                                   IsChecked="{Binding WritePlaylist, Mode=TwoWay}"
                                   ToolTip="Only applies to the RomM layout. RetroArch's Caprice32 core reads it through the Disk Control menu; without one a multi-disk game stops at disk one." />
                         <CheckBox Margin="0,6,0,0"
-                                  Content="Also write the report (gamebasecpc-report.md)"
+                                  Content="Also write the report (gamebasecpc report.txt)"
                                   IsChecked="{Binding WriteReport, Mode=TwoWay}" />
                         <CheckBox Margin="0,6,0,0"
                                   Content="Also write the CSV manifest (gamebasecpc-manifest.csv)"

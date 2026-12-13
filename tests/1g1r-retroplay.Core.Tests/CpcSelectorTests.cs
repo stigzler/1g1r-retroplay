@@ -70,6 +70,7 @@ public sealed class CpcSelectorTests : IDisposable
     [Fact]
     public void Mdb_mode_copies_one_file_once_even_when_two_rows_name_it()
     {
+        // Expansion packs are stored as the base game's own disk, so the database names one file twice.
         Write("A", "Alpha (E).dsk");
 
         CpcSelectionResult result = Select(
@@ -78,7 +79,39 @@ public sealed class CpcSelectorTests : IDisposable
             Row(2, "Alpha (E) (again)", "A\\Alpha (E).dsk"));
 
         Assert.Single(result.Selected);
-        Assert.Empty(result.Skipped);
+        CpcSkippedGame skipped = Assert.Single(result.Skipped);
+        Assert.Equal("Alpha (E) (again)", skipped.Game.Name);
+        Assert.Contains("another row already provides", skipped.Reason, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void User_mode_also_reports_the_row_that_lost_a_shared_file()
+    {
+        Write("A", "Alpha (E).dsk");
+
+        CpcSelectionResult result = Select(
+            new CpcSelectionCriteria { Mode = CpcSelectionMode.User },
+            Row(1, "Alpha (E)", "A\\Alpha (E).dsk"),
+            Row(2, "Alpha (E) (again)", "A\\Alpha (E).dsk"));
+
+        Assert.Single(result.Selected);
+        Assert.Single(result.Skipped);
+    }
+
+    [Fact]
+    public void Every_row_ends_up_either_selected_or_reported_as_skipped()
+    {
+        // The report is an audit trail, so a row must never vanish between the database and the output.
+        Write("A", "Alpha (E).dsk");
+
+        CpcSelectionResult result = Select(
+            new CpcSelectionCriteria(),
+            Row(1, "Alpha (E)", "A\\Alpha (E).dsk"),
+            Row(2, "Alpha (E) (again)", "A\\Alpha (E).dsk"),
+            Row(3, "Beta (E)", string.Empty),
+            Row(4, "Gamma (E)", "G\\Gamma (E).dsk"));
+
+        Assert.Equal(4, result.Selected.Count + result.Skipped.Count);
     }
 
     [Fact]

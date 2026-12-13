@@ -53,6 +53,7 @@ public static class CpcSelector
             // produce a (2) suffix.
             if (!claimed.Add(set.Primary.Parts.RelativePath))
             {
+                skipped.Add(new CpcSkippedGame(game, SharedFileReason(set.Primary.Parts.RelativePath)));
                 continue;
             }
 
@@ -90,6 +91,7 @@ public static class CpcSelector
 
             if (!claimed.Add(set.Primary.Parts.RelativePath))
             {
+                skipped.Add(new CpcSkippedGame(game, SharedFileReason(set.Primary.Parts.RelativePath)));
                 continue;
             }
 
@@ -113,6 +115,13 @@ public static class CpcSelector
 
         return new CpcSelectionResult(winners, skipped) { DeduplicatedCount = deduplicated };
     }
+
+    /// <summary>
+    /// Expansion packs are often stored as the base game's own file, so the database can name one file twice.
+    /// The first row keeps it and the rest are reported rather than dropped, so the row count still adds up.
+    /// </summary>
+    private static string SharedFileReason(string relativePath) =>
+        $"The database points this game at {relativePath}, which another row already provides.";
 
     private static string? Reject(CpcGame game, CpcSelectionCriteria criteria)
     {

@@ -332,7 +332,7 @@ public partial class CpcViewModel : ViewModelBase, IBusyPage
 
         string? path = _fileDialogService.ShowSaveFile(
             "Save the report",
-            "Markdown files (*.md)|*.md|Text files (*.txt)|*.txt|All files (*.*)|*.*",
+            "Text files (*.txt)|*.txt|All files (*.*)|*.*",
             ReportFileName,
             OutputFolder ?? CollectionRoot);
 

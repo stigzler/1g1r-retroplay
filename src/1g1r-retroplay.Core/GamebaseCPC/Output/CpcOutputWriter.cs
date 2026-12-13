@@ -20,7 +20,7 @@ public static class CpcOutputWriter
 {
     public const string ManifestFileName = "gamebasecpc-manifest.csv";
 
-    public const string ReportFileName = "gamebasecpc-report.md";
+    public const string ReportFileName = "gamebasecpc report.txt";
 
     public static IReadOnlyList<CpcPlannedSet> BuildPlan(
         IEnumerable<CpcGameSet> sets,

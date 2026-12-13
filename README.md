@@ -332,7 +332,9 @@ Delete the file to get the built-in defaults back.
 ## The rest of the shell
 
 - **Help** (bottom of the navigation pane) explains the workflow for all three standards and links to the DAT
-  archive, WHDLoad-Download-Tool, the GamebaseST forum and GameBase CPC.
+  archive, WHDLoad-Download-Tool, the GamebaseST forum and GameBase CPC. It is split into one tab per standard
+  plus a **Common** tab, using the library's `TabControlPivotStyle` (the Fluent pivot strip) so the page stays
+  short instead of being one long scroll; each tab scrolls on its own, so the strip never leaves the screen.
 - The **status bar** along the bottom shows what the app is for, the version from
   `AssemblyInformationalVersion` (set by `<Version>` in `Directory.Build.props`), a download badge that only
   appears when a newer release has been published, and a drag grip that resizes the window - the grip is a

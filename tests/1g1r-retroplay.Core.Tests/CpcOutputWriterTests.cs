@@ -284,7 +284,7 @@ public sealed class CpcOutputWriterTests : IDisposable
         Assert.Null(result.ManifestPath);
         Assert.Null(result.ReportPath);
         Assert.Empty(Directory.GetFiles(output, "*.csv"));
-        Assert.Empty(Directory.GetFiles(output, "*.md"));
+        Assert.False(File.Exists(Path.Combine(output, CpcOutputWriter.ReportFileName)));
     }
 
     [Fact]

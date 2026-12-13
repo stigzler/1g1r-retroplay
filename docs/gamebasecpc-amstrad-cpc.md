@@ -243,6 +243,17 @@ trail for a run: it lists **every** game that was written, single-file games one
 line each and multi-media games with their parts and playlist, then groups the
 rows that produced nothing by reason.
 
+Every database row ends up in exactly one of those two places, so `Games written`
+plus `Rows that produced nothing` always equals the row count of the database.
+There are four reasons a row can produce nothing: the database names no file for
+it, the file it names is not in the collection, a filter rejected it (user mode
+only), or it points at a file another row already provides. The last case is real
+data: GameBase stores an expansion pack as the base game's own disk, so
+`Lords of Chaos` and `Lords of Chaos - Expansion Kit One` name one file. The first
+row keeps it and the rest are reported rather than silently dropped, because a row
+that disappears between the database and the output is a row the user cannot
+account for.
+
 Both side artefacts follow the same conventions as the Amiga and Atari ST pages,
 so the three pipelines stay interchangeable for the user:
 

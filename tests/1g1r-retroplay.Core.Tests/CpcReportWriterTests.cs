@@ -116,6 +116,32 @@ public sealed class CpcReportWriterTests
         Assert.Contains("Adult title. (1)", content, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void BuildContent_collapses_the_shared_file_reason_into_one_heading()
+    {
+        // The reason carries the file name, which differs per row, so it has to be generalised or every row
+        // would get a heading of its own.
+        CpcGameSet set = CpcFixtures.Set("Alpha (E)", "A\\Alpha (E).dsk");
+        CpcOutputResult result = CpcFixtures.Result(
+            CpcOutputLayout.RomM,
+            [CpcFixtures.OutputSet(set, @"C:\Output")],
+            [CpcFixtures.OutputFile(set, @"C:\Output\Alpha (E).dsk", CpcWriteOutcome.Written)],
+            [
+                new CpcSkippedGame(
+                    CpcFixtures.Game("Alpha - Expansion (E)", "A\\Alpha (E).dsk"),
+                    "The database points this game at A\\Alpha (E).dsk, which another row already provides."),
+                new CpcSkippedGame(
+                    CpcFixtures.Game("Beta - Expansion (E)", "B\\Beta (E).dsk"),
+                    "The database points this game at B\\Beta (E).dsk, which another row already provides."),
+            ]);
+
+        string content = CpcReportWriter.BuildContent(result);
+
+        Assert.Contains("The database points this game at a file another row already provides (2)", content, StringComparison.Ordinal);
+        Assert.Contains("  Alpha - Expansion (E)", content, StringComparison.Ordinal);
+        Assert.Contains("  Beta - Expansion (E)", content, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(CpcOutputLayout.RomM, "RomM layout")]
     [InlineData(CpcOutputLayout.GameBase, "GameBase layout")]

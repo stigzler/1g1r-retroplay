@@ -249,10 +249,17 @@ public static class CpcReportWriter
     };
 
     /// <summary>Keeps the report readable when the reason carries a file name that differs every time.</summary>
-    private static string Simplify(string reason) =>
-        reason.StartsWith("Not on disk:", StringComparison.OrdinalIgnoreCase)
-            ? "The database names a file that is not in the collection"
+    private static string Simplify(string reason)
+    {
+        if (reason.StartsWith("Not on disk:", StringComparison.OrdinalIgnoreCase))
+        {
+            return "The database names a file that is not in the collection";
+        }
+
+        return reason.StartsWith("The database points this game at ", StringComparison.OrdinalIgnoreCase)
+            ? "The database points this game at a file another row already provides"
             : reason;
+    }
 
     private static void AppendHeading(StringBuilder builder, string title, string explanation)
     {
