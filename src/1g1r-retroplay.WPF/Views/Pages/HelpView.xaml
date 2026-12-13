@@ -66,10 +66,10 @@
         <!--
             The Pivot style is the library's Fluent selector strip: one tab per standard, across the top.
         -->
-        <TabControl Grid.Row="1" Style="{StaticResource TabControlPivotStyle}">
+        <TabControl Grid.Row="1" Style="{StaticResource TabControlPivotStyle}" Padding="30,0,0,0">
 
             <TabItem Header="Amiga">
-                <ScrollViewer Style="{StaticResource TabBody}">
+                <ScrollViewer Style="{StaticResource TabBody}" Padding="10">
                     <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
                         <TextBlock Style="{StaticResource StepLead}"
                                    Text="Reads the Retroplay WHDLoad DAT and writes a .lst list of the archives worth downloading. The installs are already patched, so the output is pick-up-and-play." />
@@ -130,7 +130,7 @@
             </TabItem>
 
             <TabItem Header="Atari ST">
-                <ScrollViewer Style="{StaticResource TabBody}">
+                <ScrollViewer Style="{StaticResource TabBody}" Padding="10">
                     <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
                         <TextBlock Style="{StaticResource StepLead}"
                                    Text="Reads a GamebaseST collection straight off disk and copies one playable archive per game into a folder. No DAT is involved: the tags come from the filenames." />
@@ -185,7 +185,7 @@
             </TabItem>
 
             <TabItem Header="Amstrad CPC">
-                <ScrollViewer Style="{StaticResource TabBody}">
+                <ScrollViewer Style="{StaticResource TabBody}" Padding="10">
                     <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
                         <TextBlock Style="{StaticResource StepLead}"
                                    Text="Reads the GameBase CPC database and copies the file it names for each game, together with the rest of that game's disks or tape sides. There is nothing to rank: the GameBase authors already made the choice." />
@@ -227,7 +227,7 @@
             </TabItem>
 
             <TabItem Header="Common">
-                <ScrollViewer Style="{StaticResource TabBody}">
+                <ScrollViewer Style="{StaticResource TabBody}" Padding="10">
                     <StackPanel MaxWidth="1100" HorizontalAlignment="Stretch">
                         <TextBlock Style="{StaticResource StepLead}"
                                    Text="The parts that are the same on all three pages: where your settings are kept, how the theme works, and how updates are announced." />
