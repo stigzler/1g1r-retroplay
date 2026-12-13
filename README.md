@@ -19,7 +19,7 @@ the game's disks instead.
 
 <img width="800" alt="Screenshot 2026-12-12 163807" src="https://github.com/user-attachments/assets/f8b5a9f0-7fef-4342-b1cc-f4f8a33dcaba" />
 
-<img width="800" alt="Screenshot 2026-12-12 163822" src="https://github.com/user-attachments/assets/21438d4a-883c-44c3-9d9b-36a7008c0b60" />
+<img width="800" alt="Screenshot 2026-12-12 173434" src="https://github.com/user-attachments/assets/afe33b0b-3b6c-4dc1-9cc4-3f35fcc06cec" />
 
 ## Amiga (Turran FTP Retroplay WHDLoad set)
 
